@@ -25,8 +25,15 @@ GW_PE = DATA / "gw" / "pe_standardized"
 EBL = DATA / "ebl"
 REAL_DL3 = _env_path("UULS_REAL_DL3", DATA / "dl3_real")
 
+def _first_existing(*candidates):
+    """The first candidate directory that exists, else the first one (so error messages name it)."""
+    return next((c for c in candidates if c.is_dir()), candidates[0])
+
+
 # simulst: separate repo and conda env, called only as a subprocess (see uuls.simdata).
-SIMULST_REPO = _env_path("UULS_SIMULST_REPO", REPO.parents[1] / "lstreco" / "simulst")
+# Default layouts: <parent>/lstreco/simulst next to <parent>/gw/uncertain-uls, or simulst next to this repo.
+SIMULST_REPO = _env_path("UULS_SIMULST_REPO",
+                         _first_existing(REPO.parents[1] / "lstreco" / "simulst", REPO.parent / "simulst"))
 SIMULST_PYTHON = _env_path(
     "UULS_SIMULST_PYTHON",
     Path(os.environ.get("CONDA_ENVS", REPO.parents[1] / "softs" / "conda" / "envs")) / "simulst" / "bin" / "python",

@@ -1,6 +1,6 @@
 # From a notebooks folder to a project: plan
 
-Status: draft for review (2026-11-23). Nothing has been moved yet.
+Status (2026-11-30): studies 0-4 are implemented; study 4 is closed (§13); the real-data case `real_S240615dg` is pending DL3 access. The text below is the historical plan; §14 lists what is done and pending.
 
 ## 0. What exists and what blocks us
 
@@ -290,3 +290,17 @@ are conditional or still open are in its section "Decisions (2026-11-27)", and t
 ## 13. Study 4 closed (2026-11-30)
 
 Owner decision: study 4 stops here. Result: on S191216ap, GW170608_020116 and S190924h the model-aware schedules (S2-S4) match standard tilepy tiling within 1% in C(S), below the 1-2% accuracy of the planning response; full simulst DL3 (27 runs) agrees with the expected values. Conclusion: for these events and this GRB model, GW-probability tiling is sufficient. Not done, and what would reopen it: a case built to separate the strategies (nearby event with strong distance gradients across the region, or a narrow detectability window), shortlist rescoring with the full response, tilepy 3D with GLADE+. Known simulst crash at zenith 39-40 deg, azimuth near north (masked in study 4, see study4_design.md Implementation notes) still to be fixed in simulst.
+
+## 14. Status at v0.1.0 (2026-11-30)
+
+Done:
+- Tools in `uuls/` and the tool notebooks of `studies/0_tools/` (§1, §8).
+- Study 1, 2D flux UL, fast and full Monte Carlo, on `sim_wobble`, `sim_tiling` and `sim_gw170817` (§3, §10).
+- Study 2, model parameter limits with the shared fast response and the atlas (§4, §11; `docs/study2_design.md`).
+- Study 3, Bayesian likelihood of no detection, compared with study 2 (§5, §11; `docs/study3_design.md`).
+- Study 4, model-aware against standard tiling, closed with the result of §13 (§6, §12; `docs/study4_design.md`).
+
+Pending:
+- Real data: `real_S240615dg` is not run because its DL3 is not accessible. The background estimate on real data (§10 item 2) and the regression against the old `gwuls` number (§3, phi0 = 2.34e-12) depend on it.
+- Study 3: dense atlas tolerance not met and the Gamma_c refinement not built, option D on real data, detected-outcome posterior, injection recovery on `sim_tiling` (`docs/study3_design.md` §13 notes 7 and 14).
+- Study 4: items listed in §13 and in "Pending / open items" of `docs/study4_design.md`; simulst fix for the zenith 39-40 deg crash.
