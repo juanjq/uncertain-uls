@@ -1,0 +1,41 @@
+# Baseline scan of study 2 (docs/study2_design.md Sec. 2): P_det on (E_gamma_iso, theta_c),
+# Gaussian jet (Nava/Ronchini convention), light curve from the slim atlas, L_TeV_11h from the
+# Berger chain with its scatter (dlogLX, log10_R) as nuisances.
+description: baseline (E_gamma_iso, theta_c) grid
+model: grb_afterglow
+structure: gaussian
+case: sim_gw170817
+others: population
+
+scan:
+  E_gamma_iso: {log: [1.0e47, 1.0e53], n: 13, unit: erg}
+  theta_c:     {log: [3, 30], n: 10, unit: deg}       # the slim_p atlas theta_c nodes
+
+priors:
+  Gamma_c:  {dist: lognormal, median: 200, sigma_dex: 0.2, min: 50.12, max: 794.3,
+             source: "Nava Sec. 5.2 / Abe Sec. 3.1, truncated to the atlas range (+-3 sigma)"}
+  beta2:    {dist: normal, mean: -1.45, sigma: 0.48, min: -3.0, max: -0.5, source: "Abe+26 Sec. 3.3, truncated"}
+  p:        {dist: normal, mean: 2.2, sigma: 0.1, min: 1.8, max: 2.6, source: "Abe Sec. 3.2, truncated at +-4 sigma"}
+  dlogLX:   {dist: population}
+  log10_R:  {dist: population}
+
+fixed:
+  eta_gamma: 0.2
+  n_ism: 0.1
+  beta1: 2.0
+
+settings:
+  anchor_time_h: 11
+  ebl: franceschini17
+  sky_distance: skymap        # GWTC-1 PE sky is fixed at NGC 4993 (scan.skymap_events)
+  outside_geometry: drop
+  light_curve: atlas
+  atlas_spec: slim_p      # p axis 2.0-2.4 (+-0.2 extrapolated), owner default
+
+mc:
+  method: fast
+  n_per_point: 20000
+  n_full: 500
+  seed: 2000000
+  cl: [0.5, 0.9, 0.95]
+  headline_cl: 0.9

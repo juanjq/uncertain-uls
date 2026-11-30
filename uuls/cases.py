@@ -10,7 +10,7 @@ YAML layout (all keys shown; see configs/cases/*.yaml):
       skymap: S240615dg.fits        # file in data/gw/skymaps/ (or an absolute path)
       pe: S240615dg                 # name for uuls.gwpe.load_samples, or null
     t0:
-      mode: observable              # real: DATE-OBS of the skymap; observable: eventtime
+      mode: observable              # real: DATE-OBS of the skymap; fixed: `time` (ISO, UTC; study 4 late-t0 variant); observable: eventtime
       after: "2026-01-01T12:00:00"  # observable only: search starts here (UTC)
       max_zenith: 40                # observable only, deg
       target: peak                  # observable only: "peak" or {ra: .., dec: ..}
@@ -19,7 +19,7 @@ YAML layout (all keys shown; see configs/cases/*.yaml):
       nsb: 0.14                     # simulst only
       seed: 1                       # simulst only
     pointings:
-      strategy: wobble              # on | wobble | grid | tilepy | real
+      strategy: wobble              # on | wobble | grid | tilepy | real | file (ECSV of a schedule, path relative to the YAML)
       start_delay: 60               # s after t0 of the first run (on/wobble/grid/tilepy)
       ...                           # parameters of the strategy (see Case.pointings)
     analysis:
@@ -47,8 +47,9 @@ from astropy.time import Time
 from . import eventtime, paths
 from . import pointings as pt
 
-T0_MODES = ("real", "observable")
+T0_MODES = ("real", "observable", "fixed")
 DATA_KINDS = ("real", "simulst")
+POINTING_STRATEGIES = ("on", "wobble", "grid", "tilepy", "real", "file")   # "file": read a Pointings ECSV (study 4 schedules; same code as "real")
 
 
 def _path(p, base: Path) -> Path:
@@ -92,8 +93,10 @@ class Case:
             raise ValueError(f"{self.name}: t0.mode must be one of {T0_MODES}")
         if self.data_kind not in DATA_KINDS:
             raise ValueError(f"{self.name}: data.kind must be one of {DATA_KINDS}")
-        if self.pointing.get("strategy") not in pt.STRATEGIES:
-            raise ValueError(f"{self.name}: pointings.strategy must be one of {pt.STRATEGIES}")
+        if self.pointing.get("strategy") not in POINTING_STRATEGIES:
+            raise ValueError(f"{self.name}: pointings.strategy must be one of {POINTING_STRATEGIES}")
+        if self.t0_mode == "fixed" and "time" not in (self.raw.get("t0") or {}):
+            raise ValueError(f"{self.name}: t0.time is required with mode 'fixed'")
         if self.t0_mode == "observable" and self.t0_after is None:
             raise ValueError(f"{self.name}: t0.after is required with mode 'observable'")
         if self.data_kind == "simulst" and (self.nsb is None or self.seed is None):
@@ -113,6 +116,8 @@ class Case:
         """Merger time. real: from the skymap header; observable: eventtime.observable_time."""
         if self.t0_mode == "real":
             return skymap_time(self.skymap)
+        if self.t0_mode == "fixed":
+            return Time(self.raw["t0"]["time"], scale="utc")
         return self._t0_observable
 
     @cached_property
@@ -129,12 +134,13 @@ class Case:
                 run, optional)
         real:   file (ECSV, relative to the YAML). Until the real runs are converted, the file
                 does not exist and this raises FileNotFoundError.
-        All but `real` start at t0 + start_delay (s, default 0).
+        file:   as real (study 4: a schedule written by uuls.tiling.write_case); a missing file raises too.
+        All but `real` and `file` start at t0 + start_delay (s, default 0).
         """
         p = dict(self.pointing)
         strategy = p.pop("strategy")
         t0 = self.t0()
-        if strategy == "real":
+        if strategy in ("real", "file"):
             f = _path(p["file"], self.source.parent if self.source else paths.CONFIGS / "cases")
             if not f.exists():
                 raise FileNotFoundError(

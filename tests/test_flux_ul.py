@@ -88,3 +88,39 @@ def test_multi_field_injector_stays_in_the_roi(toy_fields):  # noqa: F811
         d = inj(rng, 1e-12)
         assert sup[d.params["pix"]]
         assert any(R.field_contains(f, d.coord) for f in toy_fields)
+
+
+@pytest.fixture(scope="module")
+def toy_fast(one_field, tmp_path_factory):
+    inj = flux_ul.make_injector(one_field)
+    root = tmp_path_factory.mktemp("cache_fast")
+    budget = {k: v for k, v in BUDGET.items() if k not in flux_ul._FULL_ONLY}
+    return flux_ul.flux_ul_fields_fast(one_field, inj, verbose=False, cache_root=root, n_positions=2000,
+                                       **budget)
+
+
+def test_fast_summary(toy_fast, toy_run):
+    s, det = toy_fast
+    json.dumps(s)
+    a = s["amplitude"]
+    assert s["method"] == "fast" and s["alpha"]["source"] == "default"
+    assert a["lo_sys"] <= a["ul"] <= a["hi_sys"]
+    assert a["lo_1sigma"] <= a["ul"] <= a["hi_1sigma"]
+    assert abs(s["closure"]["pull"]) < 4
+    full = toy_run[0]["amplitude"]["ul"]
+    assert 0.7 < a["ul"] / full < 1.4
+
+
+def test_fast_alpha_calibrated_when_sample_given(toy_fast, one_field, toy_run):
+    s, det = toy_fast
+    _, _, inj, root = toy_run
+    mc = R.run_fields(one_field, inj, np.repeat([2e-12, 5e-12, 1e-11], 40), seed=11, cache_root=root,
+                      verbose=False)
+    a = flux_ul.response.alpha_for(det["response"], inj, mc, cache_root=root)
+    assert a["source"] == "calibrated" and a["n_calibration"] == 120
+    assert a["range"][0] <= a["alpha"] <= a["range"][1]
+
+
+def test_method_is_checked():
+    with pytest.raises(ValueError):
+        flux_ul.result_path("x", method="other")

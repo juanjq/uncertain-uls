@@ -192,3 +192,50 @@ def run_summary(dl3_dir: Path) -> Table:
     """Per-run record written by the job (obs_id, n_events, source simulated or not, simulst header keywords)."""
     rows = json.loads((Path(dl3_dir) / "runs.json").read_text())
     return Table(rows=[{k: v for k, v in r.items() if k != "IRFSRC"} for r in rows])
+
+
+# --------------------------------------------------------------------------------------------
+# coverage of the simulator
+
+PROBE_SCRIPT = paths.REPO / "scripts" / "simulst_probe.py"
+
+
+def coverage(nsb: float = 0.14, production: str = "2025_2p5", zd_step: float = 1.0, az_step: float = 3.0,
+             zd_max: float = 60.0) -> dict:
+    """Which pointings simulst can simulate: a grid in (zenith, azimuth) of runs of `scripts/simulst_probe.py` (subprocess in the
+    simulst env, cached "simulst_coverage"). A cell is bad when simulst's IRF cut interpolation or background model raises there.
+    On the production "2025_2p5" at NSB 0.14, 12 of 7200 cells (zenith 39-40 deg, azimuth near north) fail with a Qhull error that
+    `simulate` cannot turn into a SimulstRefusal; study 4 keeps its tiles away from them (`tiling.coverage_mask`).
+    In: nsb, production, grid steps (deg), zd_max. Out: dict zd (n,), az (m,) deg, ok (n, m) bool."""
+    params = {"version": VERSION, "nsb": float(nsb), "production": production, "zd_step": zd_step, "az_step": az_step,
+              "zd_max": zd_max, "library": paths.SIMULST_LIBRARY_ROOT.name, "irf": _irf_root(production).name}
+
+    def compute():
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            job = Path(tmp) / "job.json"
+            out = Path(tmp) / "cov.npz"
+            job.write_text(json.dumps({"out": str(out), "nsb": float(nsb), "production": production, "zd_max": zd_max,
+                                       "zd_step": zd_step, "az_step": az_step}))
+            proc = subprocess.run([str(simulst_python()), str(PROBE_SCRIPT), str(job)], env=_env(), capture_output=True, text=True)
+            if proc.returncode != 0:
+                raise RuntimeError(f"simulst probe failed:\n{proc.stderr[-2000:]}")
+            d = np.load(out)
+            return {"zd": d["zd"], "az": d["az"], "ok": d["ok"]}
+
+    return cache.cached("simulst_coverage", params, compute, verbose=False)
+
+
+def coverage_ok(cov: dict, zd, az, margin: int = 1) -> np.ndarray:
+    """True where simulst can simulate (zd, az) deg: the nearest grid cell and its `margin` neighbours (in both axes, azimuth
+    wrapped) are all good; zenith beyond the grid is False. In: coverage dict, arrays zd, az (broadcast). Out: bool array."""
+    zd, az = np.broadcast_arrays(np.asarray(zd, float), np.asarray(az, float))
+    gz, ga, ok = cov["zd"], cov["az"], cov["ok"]
+    iz = np.clip(np.rint((zd - gz[0]) / (gz[1] - gz[0])).astype(int), 0, gz.size - 1)
+    ia = np.rint((az % 360.0) / (ga[1] - ga[0])).astype(int) % ga.size
+    out = zd < gz[-1] + (gz[1] - gz[0])
+    for dz in range(-margin, margin + 1):
+        for da in range(-margin, margin + 1):
+            out &= ok[np.clip(iz + dz, 0, gz.size - 1), (ia + da) % ga.size]
+    return out

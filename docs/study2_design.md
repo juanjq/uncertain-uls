@@ -6,8 +6,9 @@ Status: design, not implemented (2026-11-23). Old reference code: `../gw-gamma-g
 ## 0. Decisions in one place
 
 1. Study 2 computes, per grid point ψ_k, P_det(ψ_k) = P(Λ > Λ* | ψ_k), with (Ω, d, θ_v) drawn jointly from one PE
-   sample, nuisances η from their priors, Λ* from `ulfit.target_lambda`. A point is excluded where P_det ≥ CL, with
-   Monte Carlo uncertainty (Clopper-Pearson on the grid, or the probit profile when one axis is solved for).
+   sample, nuisances η from their priors, Λ* from `ulfit.target_lambda` (power-constrained, §9). A point is excluded
+   where P_det ≥ CL, with Monte Carlo uncertainty (Clopper-Pearson on the grid; for a solved axis the fast curve,
+   checked by the probit fit when the curve is steep and by full-MC spot checks when it is flat, §9).
 2. Scans: baseline (E_γ,iso, θ_c); second scan (L_TeV,11h, θ_c) with L_TeV,11h as a continuous `solve_for` axis.
    The TeV/X-ray ratio R is not scanned (§1.3).
 3. Normalisation: the jet's own on-axis anchor (old `"anchor"` mode, `sim:1373-1377, 1611-1614`), not `"gti_mean"`,
@@ -201,7 +202,7 @@ P_det(s|b) (no neighbour leakage), binomial noise. Everything else exact.
 8. "11 h" read as rest frame (factor ~1.46 at z = 0.3); t_dec prefactor assumed.
 9. E_k convention for t_dec inconsistent in the old code (collimated `ph:441-450` vs isotropic `ph:549-563`);
    port the isotropic one.
-10. The statement is a hybrid exclusion with power-constrained Λ*, not a credible region.
+10. The statement is a hybrid exclusion with power-constrained Λ* (§9), not a credible region.
 11. Atlas build and spot checks need the cluster.
 
 ## 7. Changes to the plan
@@ -210,3 +211,60 @@ P_det(s|b) (no neighbour leakage), binomial noise. Everything else exact.
   `source:` on every prior; exclusions carry MC intervals and an explicit "no exclusion possible" result; the 2D/3D
   comparison needs `PWLInjector3D` with the PE route; layout adds `uuls/scan.py` and `uuls/grbmodel/`.
 - The old "one fixed jet loses little" argument holds only under `gti_mean`, not for study 2.
+
+## 8. Owner decisions (2026-11-25)
+
+1. Headline CL 90%, as a config variable (`mc.cl`), never hard-coded.
+2. Add a BNS mock case from GW170817 (public skymap and PE, 40 Mpc).
+3. Gaussian jet in the Nava / Ronchini convention, ε(θ) = ε_c exp(−θ²/(2θ_c²)), written out and documented in the
+   model notebook and the module docstring, with the conversion to the Abe form (θ_c,Abe = √2 θ_c).
+4. Off-axis physics: report P_det per θ_v bin and test a cut of the emission beyond θ_max + X.
+5. E_iso is a grid axis only; second scan (L_TeV,11h, θ_c); R not scanned.
+6. Sources outside the observed region are dropped (conditional statement). Every result is quoted as
+   "CL assuming the source was in the observed region", together with the GW probability of that region.
+   The two numbers are reported separately, never multiplied. Same rule as study 1.
+7. Priors not in the recipe (n, β₂ truncation, EPEAK_MIN_KEV): accepted for now, to revisit.
+8. Large runs (atlas build, full-MC spot checks) on the PIC HTCondor pool (available from this machine).
+
+## 9. Threshold and limit method (owner decisions, 2026-11-26)
+
+### Power-constrained threshold
+
+Λ* = `ulfit.target_lambda(Λ_obs, Λ_bkg)`: Λ_obs when the observed significance S ≥ 0, otherwise the median of the
+background-only Λ. This is the same rule as study 1. In the mock cases `sim_gw170817` and `sim_wobble` the data
+under-fluctuate (Λ_obs below the median: 86.6% and 72.7% of the background realisations lie above Λ_obs), so Λ* is
+the median; in `sim_tiling` Λ_obs is above the median and Λ* = Λ_obs.
+
+Consequences, with Λ* = median:
+
+- P_det(ψ) = P(Λ > Λ* | ψ) ≥ P_bkg = 0.5 at every point, also for a source that gives no counts. The 50% level is
+  reached everywhere and has no contour.
+- A 90% exclusion is P(Λ > Λ* | ψ) ≥ 0.9 with Λ* the median: the model must produce a Λ above the background
+  median in 90% of the realisations. A model the data cannot distinguish from background is never excluded, however
+  low Λ_obs is.
+
+The unconstrained alternative uses Λ* = Λ_obs. Its floor is P(Λ_bkg > Λ_obs) (0.87, 0.73) and its exclusions are
+stronger, by an amount set by the size of the under-fluctuation, not by the sensitivity. It is not quoted; it is
+reported next to the constrained result so the reader sees what the constraint costs. In code: the fast method
+computes both from the same draws (`response.with_target` changes only the count thresholds k_b, P_b(0) and P_bkg;
+weights, kernels and expected counts are shared), keys `*_unc` in the scan results, `scan.exclusion(...,
+threshold="unconstrained")`, `scan.contours(..., key="P_unc")`. Cached constrained entries keep their keys; the
+unconstrained ones are separate `scan_point` entries with the threshold in the key. The full MC uses the
+constrained Λ* (spot checks also report the fraction above Λ_obs).
+
+### Limit method for a solved axis
+
+The fast curve P_det(x) is the reference for every quoted limit. Its slope at the headline limit,
+S = dP/dlog10 x (`scan.limit_slope`, key `slope` of a fast solve result), decides the full-MC check
+(`scan.limit_method`):
+
+- S ≥ `mc.steep_slope` (default 0.3 per dex, the slope at CL 0.9 of a probit of width about 0.5 dex between
+  floor 0.5 and ceiling 1): "probit". `run_solve(method="full")` (`ulfit.adaptive_fit`) is a valid independent
+  limit. This is the regime of the power laws (S = 0.4 to 0.6 per dex on `sim_gw170817`) and of study 1.
+- S < `mc.steep_slope`: "spot". The jet-model curves rise over many decades (S = 0.02 to 0.22 per dex): the
+  probit model of `ulfit` cannot follow them, and the adaptive fit stops at the bracket or returns a limit with a
+  1σ interval of a decade or more. The check is `scan.spot_check`: `mc.n_spot` (default 200) full-MC
+  realisations at the fast limit (rounded to 3 significant digits), seed mc.seed + 4e7, one `scan_point` entry per
+  column. It reports the detection fraction against the CL with its binomial error (closure pull), and the limit
+  shift (CL − frac)/S that a full curve at that fraction would imply. A flat curve makes the limit itself
+  uncertain: an error δP moves it by δP/S dex, which is the honest uncertainty of these limits.

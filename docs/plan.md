@@ -258,3 +258,35 @@ the full MC with a coarser grid.
 8. Real S240615dg pointings built from the real obs-index when the DL3 is copied.
 9. ROI = GW 95% mask ∩ observed region (exposure > 0, safe mask), for data and Monte Carlo, single- and multi-field
    (2026-11-24; `lambda_stat.roi`, `roi="gw_mask"` keeps the reference behaviour).
+
+## 11. Relation to the owner's method notes (`../../main.tex`), and decisions (2026-11-26)
+
+The notes were not used when studies 1 and 2 were planned; this section checks the code against them.
+
+Frequentist method (notes Sec. "Frequentist methodology"), as implemented in studies 1 and 2:
+
+| Notes | Code | Status |
+|---|---|---|
+| ROI = 95% credible region ∩ observed region | `lambda_stat.roi`, `roi="observed"` | same |
+| Λ = max over ROI of TS_b + 2 ln p_b, same map and resolution for data, background and signal | `lambda_stat`, `fields` (max over fields) | same; one `binsz` (0.08°) shared by all fields (`fields.py`), and data, background and signal use the same geometry |
+| background-only Λ distribution and its median | `realisations.run_fields` with zero signal | same |
+| Λ_ref = max(Λ_obs, median of background) | `ulfit.target_lambda` | same (power-constrained limit, CL(0) = 0.5) |
+| CL = P(Λ ≥ Λ_ref \| λ), probit fit in log λ | `ulfit` uses Λ > Λ_ref (no difference for continuous Λ) | same; flat curves: fast curve + full-MC spot checks |
+| nuisances drawn from sky map / PE, d_L from the DISTMU/DISTSIGMA/DISTNORM ansatz, θ_v jointly with d_L | `gwmap`, `grbmodel.injector` (one PE sample gives Ω, d_L, θ_v) | same |
+| nuisances from the full sky map | draws outside the observed region are dropped; CL quoted "assuming the source was in the observed region" next to its GW probability (§10, study2_design §8) | owner decision; differs |
+| 95% CL as the example | study 1: 0.95; study 2: 0.9 by default, a parameter | owner decision |
+| (not in the notes) | `method="fast"` (`uuls.response`, Poisson tails), full MC as reference | addition |
+
+Bayesian method (notes Sec. "Bayesian methodology"): mapped in `docs/study3_design.md` §1, §3–§5. In short, the notes' eq. `like` (step at the flux UL) is kept only to reproduce Ronchini et al. 2024; eq. `like2` (likelihood ratio) becomes the per-bin Poisson ratio of correlated counts; the headline is 1 − P_det with the global Λ and the same Λ_ref as study 2. Posterior ∝ L π Δλ as in the notes. Prior: the notes recommend uniform in λ; here the likelihood does not vanish at large L (off-axis jets), so a uniform prior lets the upper edge set the limit. Log-uniform with both edges quoted is used instead, and uniform is shown as a variant.
+
+Owner decisions on the study 3 design (2026-11-26): all ten recommendations of `docs/study3_design.md` §12 accepted, on condition that each is documented where it is implemented.
+
+## 12. Study 4 (2026-11-27)
+
+Study 4 design: `docs/study4_design.md`. The owner accepted all 11 recommendations of its decision list; what was chosen, where it is implemented, and which decisions
+are conditional or still open are in its section "Decisions (2026-11-27)", and the ambiguities resolved while implementing in "Implementation notes". Tool interfaces: `docs/interfaces.md`
+(`uuls.tiling`, `uuls.planning`).
+
+## 13. Study 4 closed (2026-11-30)
+
+Owner decision: study 4 stops here. Result: on S191216ap, GW170608_020116 and S190924h the model-aware schedules (S2-S4) match standard tilepy tiling within 1% in C(S), below the 1-2% accuracy of the planning response; full simulst DL3 (27 runs) agrees with the expected values. Conclusion: for these events and this GRB model, GW-probability tiling is sufficient. Not done, and what would reopen it: a case built to separate the strategies (nearby event with strong distance gradients across the region, or a narrow detectability window), shortlist rescoring with the full response, tilepy 3D with GLADE+. Known simulst crash at zenith 39-40 deg, azimuth near north (masked in study 4, see study4_design.md Implementation notes) still to be fixed in simulst.

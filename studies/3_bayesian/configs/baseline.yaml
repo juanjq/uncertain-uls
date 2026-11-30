@@ -1,0 +1,44 @@
+# Study 3, baseline scan: posterior of (E_gamma_iso, theta_c). L_TeV_11h comes from the Berger chain with its
+# scatter (dlogLX, log10_R nuisances), as in study 2's baseline. E_gamma_iso: 37 points (1/6 dex), every third one a point of
+# study 2's 13-point grid, so the shared points are bit for bit identical (tests, notebook 3).
+description: posterior (E_gamma_iso, theta_c), likelihood A, Gaussian jet, dense atlas
+model: grb_afterglow
+structure: gaussian
+case: sim_gw170817
+others: population
+scan:
+  E_gamma_iso:
+    log: [1.0e+47, 1.0e+53]
+    n: 37
+    unit: erg
+  theta_c:
+    log: [2.04387620717, 38.7464899504]
+    n: 47
+    unit: deg
+priors:
+  Gamma_c: {dist: lognormal, median: 200, sigma_dex: 0.2, min: 50.12, max: 794.3, source: 'Nava Sec. 5.2 / Abe Sec. 3.1, truncated to the atlas
+      range (+-3 sigma)'}
+  beta2: {dist: normal, mean: -1.45, sigma: 0.48, min: -3.0, max: -0.5, source: 'Abe+26 Sec. 3.3, truncated'}
+  p: {dist: normal, mean: 2.2, sigma: 0.1, min: 1.8, max: 2.6, source: 'Abe Sec. 3.2, truncated at +-4 sigma'}
+  dlogLX: {dist: population}
+  log10_R: {dist: population}
+fixed: {eta_gamma: 0.2, n_ism: 0.1, beta1: 2.0}
+settings: {sky_distance: skymap, anchor_time_h: 11, light_curve: atlas, atlas_spec: dense}
+mc:
+  method: fast
+  n_per_point: 20000
+  seed: 2000000
+  cl: [0.5, 0.9, 0.95]
+  headline_cl: 0.9
+bayes:
+  likelihood: A
+  priors:
+    E_gamma_iso: {dist: loguniform, min: 1.0e+47, max: 1.0e+53, unit: erg, source: 'design 5.1: log-uniform over the scan range'}
+    theta_c: {dist: uniform, min: 2.04387620717, max: 38.7464899504, unit: deg, source: Ronchini+24 (uniform theta_c) truncated to the atlas range
+        (design 12.5)}
+  variants:
+    theta_c_loguniform:
+      theta_c: {dist: loguniform, min: 2.04387620717, max: 38.7464899504, unit: deg, source: design 12.5 variant}
+    E_population:
+      E_gamma_iso: {dist: population, unit: erg}
+  coords: {E_gamma_iso: log, theta_c: lin}

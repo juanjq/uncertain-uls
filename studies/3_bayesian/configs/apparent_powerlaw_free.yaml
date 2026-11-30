@@ -1,0 +1,41 @@
+# Apparent structure of Ronchini et al. 2024 (Eqs. 11-13) times (t'/11 h)^beta2, as in study 2's apparent_* configs, now as a
+# posterior with Ronchini's priors: uniform theta_c (grid 1-30 deg), uniform s (1-10) where free, log-uniform L_TeV_11h
+# (the log-uniform of their L_0, with the edges of the design).
+# s is a third parameter of interest (6 nodes).
+description: apparent powerlaw (Ronchini), posterior (L_TeV_11h, theta_c, s)
+model: grb_apparent
+structure: powerlaw
+case: sim_gw170817
+others: benchmark
+scan:
+  L_TeV_11h:
+    log: [1.0e+38, 1.0e+54]
+    n: 33
+    unit: erg/s
+  theta_c:
+    lin: [1, 30]
+    n: 20
+    unit: deg
+  s:
+    lin: [1, 10]
+    n: 6
+solve_for: L_TeV_11h
+priors:
+  beta2: {dist: normal, mean: -1.45, sigma: 0.48, min: -3.0, max: -0.5, source: 'Abe+26 Sec. 3.3, truncated'}
+  p: {dist: normal, mean: 2.2, sigma: 0.1, min: 1.8, max: 2.6, source: 'Abe Sec. 3.2, truncated at +-4 sigma'}
+settings: {sky_distance: skymap}
+mc:
+  method: fast
+  n_per_point: 20000
+  seed: 2000000
+  cl: [0.5, 0.9, 0.95]
+  headline_cl: 0.9
+bayes:
+  likelihood: A
+  priors:
+    L_TeV_11h: {dist: loguniform, min: 1.0e+40, max: 1.0e+52, unit: erg/s, source: 'design 5.1: L_min below the reach of every case, L_max ~ 10
+        x the largest plausible on-axis TeV luminosity'}
+    theta_c: {dist: uniform, min: 1.0, max: 30.0, unit: deg, source: 'Ronchini+24 (uniform theta_c, their range 0.1-30 deg; the grid starts at
+        1 deg)'}
+    s: {dist: uniform, min: 1.0, max: 10.0, source: 'Ronchini+24 (uniform s, 1-10)'}
+  coords: {L_TeV_11h: log, theta_c: lin, s: lin}

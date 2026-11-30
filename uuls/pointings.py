@@ -8,7 +8,7 @@ A `Pointings` table is an `astropy.table.Table` with one row per observation run
     duration  float, s     live time asked for
 
     meta["t0"]        merger time, ISO string (UTC)
-    meta["strategy"]  "on", "wobble", "grid" or "tilepy"
+    meta["strategy"]  "on", "wobble", "grid", "tilepy", "real" or "tiling" (a schedule of uuls.tiling)
 
 `tilepy_2d` adds a column `pgw` (GW probability tilepy assigned to the tile, counting only
 probability not already covered by earlier tiles) and meta entries with its settings.
@@ -35,7 +35,7 @@ from astropy.time import Time
 from . import cache
 
 COLUMNS = ("obs_id", "ra", "dec", "t_start", "duration")
-STRATEGIES = ("on", "wobble", "grid", "tilepy", "real")
+STRATEGIES = ("on", "wobble", "grid", "tilepy", "real", "tiling")
 
 # LST-1 at the Roque de los Muchachos.
 LST1_SITE = {"name": "LST-1", "lat": 28.7616, "lon": -17.8908, "height": 2200.0}

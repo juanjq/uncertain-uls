@@ -20,6 +20,14 @@ list is `realisations.run`). The injector is what differs:
 Both make the limit one for a source inside the observed part of the GW region (plan §10.9).
 The GW probability of that part (`roi_gw_prob`) is reported with the limit.
 
+Two methods (option `method`, default "fast"; the full Monte Carlo stays the reference):
+    "full": steps 4-6 as above, written to outputs/results/1_flux_ul/<case>.json;
+    "fast": step 4 as above, then the limit from `uuls.response` (Poisson tails around the source,
+            no realisations with a source), with alpha calibrated on the case's full-MC validation
+            sample when it is in the cache (`response.calibration_sample`) and ALPHA_SIGNAL otherwise;
+            the method systematic is the spread of the limit over response.ALPHA_RANGE. The closure
+            (n_closure > 0) is a full-MC sample at the fast limit. Written to <case>_fast.json.
+
 Seeds: background, fit and closure realisations use base seeds 10^7 apart (seed + i is the
 Poisson seed of realisation i, so close base seeds would share counts between the samples).
 """
@@ -34,7 +42,8 @@ import astropy_healpix as ah
 import numpy as np
 from astropy.coordinates import SkyCoord
 
-from . import cases, fields as fl, gwmap as gwm, lambda_stat, paths, realisations, simdata, spectra, ulfit
+from . import (cases, fields as fl, gwmap as gwm, lambda_stat, paths, realisations, response, simdata,
+               spectra, ulfit)
 
 STUDY = "1_flux_ul"
 BAND_TEV = (0.6, 20.0)
@@ -42,7 +51,9 @@ SEED_STRIDE = 10_000_000          # offsets between the background, fit and clos
 DEFAULTS = {"cl": 0.95, "index": 2.0, "x_lo": 1e-13, "x_hi": 3e-10, "n_bkg": 1000,
             "n_scout": 300, "n_refine": 500, "max_sims": 1500, "precision": 0.03,
             "n_closure": 300, "seed": 0, "correlation_radius_deg": 0.1, "roi": "observed",
-            "production": "2025_2p5"}
+            "production": "2025_2p5", "method": "fast", "n_positions": 10000}
+METHODS = ("fast", "full")
+_FULL_ONLY = ("n_scout", "n_refine", "max_sims", "precision")     # probit-fit budget, unused by "fast"
 
 
 def dl3_dir(case, production="2025_2p5", verbose=False) -> Path:
@@ -192,19 +203,96 @@ def flux_ul_fields(fields, injector, *, cl=0.95, index=2.0, x_lo=1e-13, x_hi=3e-
     return summary, {"observed": obs, "lambda_bkg": lam_bkg, "ul": res, "lambda_closure": lam_clo}
 
 
-def result_path(name) -> Path:
-    return paths.RESULTS / STUDY / f"{name}.json"
+def flux_ul_fields_fast(fields, injector, *, cl=0.95, index=2.0, x_lo=1e-13, x_hi=3e-10, n_bkg=1000,
+                        n_closure=300, seed=0, correlation_radius_deg=0.1, roi="observed", n_positions=10000,
+                        calibration_mc=None, n_jobs=1, verbose=True, cache_root=None) -> tuple:
+    """Observed Lambda, background (full MC, cached), fast limit and optional full-MC closure.
+
+    calibration_mc: full-MC realisations with a source used to calibrate alpha (None: ALPHA_SIGNAL).
+    -> (summary dict, details) with details = {"observed", "lambda_bkg", "response", "fast" (the
+    fast_upper_limit dict), "alpha" (response.alpha_for), "lambda_closure"}. The amplitude carries
+    the position-sampling interval (lo/hi_1sigma, lo/hi_2sigma) and the method systematic
+    (lo_sys/hi_sys: the limit at the two ends of the alpha range)."""
+    kw = {"correlation_radius_deg": correlation_radius_deg, "roi": roi}
+    rkw = {**kw, "cache_root": cache_root}
+    timing = {}
+    t = time.time()
+    obs = fl.observed_lambda(fields, **kw)
+    timing["observed_s"] = time.time() - t
+    t = time.time()
+    lam_bkg = background_lambda(fields, injector, n_bkg, seed, n_jobs, verbose=verbose, **rkw)
+    timing["background_s"] = time.time() - t
+    target, p, sig = ulfit.target_lambda(obs["lambda"], lam_bkg)
+    ulfit.background_counts(lam_bkg, target, cl)          # raises if no limit exists
+    t = time.time()
+    resp = response.build(fields, lambda_obs=obs["lambda"], lambda_bkg=lam_bkg, cache_root=cache_root,
+                          verbose=verbose, **kw)
+    alpha = response.alpha_for(resp, injector, calibration_mc, cache_root=cache_root)
+    fkw = {"cl": cl, "x_lo": x_lo, "x_hi": x_hi, "n_positions": n_positions, "seed": seed, "max_rule": "alpha"}
+    fast = response.fast_upper_limit(resp, injector, alpha=alpha["alpha"], **fkw)
+    sys_ul = [response.fast_upper_limit(resp, injector, alpha=a, **fkw)["ul"] for a in alpha["range"]]
+    timing["fast_s"] = time.time() - t
+    x_ul, err = float(fast["ul"]), float(fast["mc_err_dex"])
+    clo, lam_clo = None, None
+    if n_closure and np.isfinite(x_ul):
+        t = time.time()
+        lam_clo = closure_lambda(fields, injector, x_ul, n_closure, seed, n_jobs, verbose=verbose, **rkw)
+        k = int(np.sum(lam_clo > target))
+        frac = k / lam_clo.size
+        e = float(np.sqrt(max(frac * (1 - frac), 1.0 / lam_clo.size) / lam_clo.size))
+        clo = {"frac": frac, "err": e, "pull": (frac - cl) / e, "n": int(lam_clo.size)}
+        timing["closure_s"] = time.time() - t
+    amps = [x_ul, x_ul * 10 ** -err, x_ul * 10 ** err, x_ul * 10 ** (-2 * err), x_ul * 10 ** (2 * err),
+            min(sys_ul), max(sys_ul)]
+    names = ["ul", "lo_1sigma", "hi_1sigma", "lo_2sigma", "hi_2sigma", "lo_sys", "hi_sys"]
+    fx = flux_values(amps, BAND_TEV, index)
+    summary = {
+        "method": "fast",
+        "n_fields": len(fields),
+        "obs_ids": [int(o) for f in fields for o in f.reduced.obs_ids] if hasattr(fields[0].reduced, "obs_ids") else None,
+        "lambda_obs": float(obs["lambda"]), "lambda_obs_field": int(obs["field"]),
+        "tsmax_obs": float(obs["tsmax"]),
+        "lambda_obs_fields": [float(v) for v in obs["lambda_fields"]],
+        "background": {"n": int(np.isfinite(lam_bkg).sum()), "median": float(np.median(lam_bkg)),
+                       "p_value": p, "significance": sig},
+        "target": float(target), "cl": cl, "index": index, "band_TeV": list(BAND_TEV),
+        "amplitude": dict(zip(names, map(float, amps)), unit="cm-2 s-1 TeV-1 at 1 TeV"),
+        "photon_flux": dict(zip(names, map(float, fx["photon_flux"])), unit="cm-2 s-1"),
+        "energy_flux": dict(zip(names, map(float, fx["energy_flux"])), unit="erg cm-2 s-1"),
+        "log10_ul_err_dex": err,
+        "alpha": alpha,
+        "fast": {"p_bkg": resp.p_bkg, "alpha_bkg": resp.alpha_bkg, "n_positions": int(n_positions),
+                 "reached": bool(fast["reached"]), "max_rule": "alpha",
+                 "sys_dex": [float(np.log10(min(sys_ul) / x_ul)), float(np.log10(max(sys_ul) / x_ul))]},
+        "closure": clo,
+        "settings": {"x_lo": x_lo, "x_hi": x_hi, "n_bkg": n_bkg, "n_closure": n_closure, "seed": seed,
+                     "n_positions": n_positions, **kw},
+        "timing_s": {k: round(v, 1) for k, v in timing.items()},
+    }
+    return summary, {"observed": obs, "lambda_bkg": lam_bkg, "response": resp, "fast": fast,
+                     "alpha": alpha, "lambda_closure": lam_clo}
+
+
+def result_path(name, method="fast") -> Path:
+    """outputs/results/1_flux_ul/<name>.json (full) or <name>_fast.json (fast)."""
+    if method not in METHODS:
+        raise ValueError(f"method must be one of {METHODS}")
+    return paths.RESULTS / STUDY / (f"{name}.json" if method == "full" else f"{name}_fast.json")
 
 
 def flux_ul(case, n_jobs=1, write=True, verbose=True, details=False, **options):
     """The whole 2D flux UL of a case (name, path or cases.Case).
 
     options: overrides of DEFAULTS (cl, index, x_lo, x_hi, n_bkg, n_scout, n_refine, max_sims,
-    precision, n_closure, seed, correlation_radius_deg, roi, production).
-    Out: plain dict (case, data, roi_gw_prob, Lambda, background, UL as amplitude / photon flux /
-    energy flux in 0.6-20 TeV with 1 and 2 sigma MC intervals, fit diagnostics, closure, timing),
-    written to outputs/results/1_flux_ul/<case>.json. With details=True, (dict, details) where
-    details adds the prepared objects (`prepare`) to those of `flux_ul_fields`.
+    precision, n_closure, seed, correlation_radius_deg, roi, production, method, n_positions).
+    method "full": adaptive probit fit of full-MC realisations (the reference); "fast" (default):
+    uuls.response, alpha calibrated on the cached validation sample of the case when it exists
+    (it needs the stored full result for its strengths), else the default (recorded under "alpha").
+    Out: plain dict (case, data, method, roi_gw_prob, Lambda, background, UL as amplitude / photon flux /
+    energy flux in 0.6-20 TeV with 1 and 2 sigma MC intervals (+ lo/hi_sys for fast), fit
+    diagnostics (full) or alpha and fast settings (fast), closure, timing), written to
+    result_path(case, method). With details=True, (dict, details) where details adds the prepared
+    objects (`prepare`) to those of `flux_ul_fields` / `flux_ul_fields_fast`.
     """
     unknown = set(options) - set(DEFAULTS)
     if unknown:
@@ -214,8 +302,23 @@ def flux_ul(case, n_jobs=1, write=True, verbose=True, details=False, **options):
     prep = prepare(case, opt["production"], opt["index"], opt["roi"], verbose=False)
     t_prep = time.time() - t
     c, f = prep["case"], prep["fields"]
-    fopt = {k: v for k, v in opt.items() if k != "production"}
-    summary, det = flux_ul_fields(f, prep["injector"], n_jobs=n_jobs, verbose=verbose, **fopt)
+    method = opt["method"]
+    if method not in METHODS:
+        raise ValueError(f"method must be one of {METHODS}")
+    if method == "full":
+        fopt = {k: v for k, v in opt.items() if k not in ("production", "method", "n_positions")}
+        summary, det = flux_ul_fields(f, prep["injector"], n_jobs=n_jobs, verbose=verbose, **fopt)
+        summary = {"method": "full", **summary}
+    else:
+        fopt = {k: v for k, v in opt.items() if k not in ("production", "method") + _FULL_ONLY}
+        mc = None
+        full_path = result_path(c.name, "full")
+        if full_path.exists():
+            full = json.loads(full_path.read_text())
+            mc = response.calibration_sample(f, prep["injector"], full["amplitude"]["ul"],
+                                             correlation_radius_deg=opt["correlation_radius_deg"], roi=opt["roi"])
+        summary, det = flux_ul_fields_fast(f, prep["injector"], calibration_mc=mc, n_jobs=n_jobs,
+                                           verbose=verbose, **fopt)
     out = {"case": c.name, "skymap": c.skymap.name, "t0": c.t0().isot, "data": c.data_kind,
            "production": opt["production"] if c.data_kind == "simulst" else None,
            "dl3_dir": str(prep["dl3_dir"]),
@@ -223,12 +326,12 @@ def flux_ul(case, n_jobs=1, write=True, verbose=True, details=False, **options):
            "roi_gw_prob": roi_gw_prob(f, prep["sky"], opt["roi"]), **summary}
     out["timing_s"] = {"prepare_s": round(t_prep, 1), **summary["timing_s"]}
     if write:
-        p = result_path(c.name)
+        p = result_path(c.name, method)
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps(out, indent=2))
     return (out, {**prep, **det}) if details else out
 
 
-def load_result(name) -> dict:
-    """The JSON written by flux_ul for case `name`."""
-    return json.loads(result_path(name).read_text())
+def load_result(name, method="fast") -> dict:
+    """The JSON written by flux_ul for case `name` with `method`."""
+    return json.loads(result_path(name, method).read_text())

@@ -1,0 +1,8 @@
+# Weight of the headline model-aware strategies (S2, S3, S4): the study-3 headline prior (docs/study4_design.md Decision 3).
+# `scan` is a study-3 config (path relative to the repository): its model, structure, nuisance priors, fixed values and the
+# `bayes.priors` of L_TeV_11h (log-uniform [1e40, 1e52] erg/s) and theta_c (uniform [2.04, 38.7] deg) give the weight.
+kind: L_average
+scan: studies/4_tiling/configs/ltev_thetac_slim.yaml
+n_events: 50000
+seed: 4000000
+alpha: 0.5          # response.ALPHA_SIGNAL, effective looks per bin of a source (0.48-0.54 calibrated on full MC)

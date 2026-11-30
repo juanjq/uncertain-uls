@@ -1,0 +1,24 @@
+# Study 4 cross evaluation, power law column (docs/study4_design.md Sec. 6.3): the 2D flux model of studies 1 and 2 (Gamma = 2 point source
+# in the GW 95% region, flux amplitude phi0 at 1 TeV), which works on several fields (the 3D power law of study 3, `pwl_skymap`, needs a
+# single field). Prior: log-uniform phi0 over the range of the study-1 limits; the power-law weight of the schedules is "the probability
+# of detecting a Gamma = 2 point source of unknown flux".
+description: power law (2D flux), posterior of phi0, likelihood A
+model: pwl_flux
+case: sim_tiling
+others: benchmark
+scan:
+  phi0: {log: [1.0e-14, 1.0e-9], n: 101, unit: cm-2 s-1 TeV-1}
+solve_for: phi0
+fixed:
+  index: 2.0
+mc:
+  method: fast
+  n_per_point: 20000
+  seed: 2000000
+  cl: [0.5, 0.9, 0.95]
+  headline_cl: 0.9
+bayes:
+  likelihood: A
+  priors:
+    phi0: {dist: loguniform, min: 1.0e-14, max: 1.0e-9, unit: cm-2 s-1 TeV-1, source: "range of the study-1 flux limits of the mock cases (1e-12 to 1e-10)"}
+  coords: {phi0: log}

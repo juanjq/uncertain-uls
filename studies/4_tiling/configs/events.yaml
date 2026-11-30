@@ -1,0 +1,15 @@
+# Events of study 4 (docs/study4_design.md Sec. 0.4, Decisions 5 and 10). `case` is S0's case (tilepy 2D at the case's merger time);
+# the `late` variant moves the merger time to `late_hours` before the skymap peak first comes below the zenith limit.
+events:
+  S191216ap:
+    case: sim_tiling
+    label: S191216ap (GW191216_213338, GWTC-3, 340 Mpc)
+    late_hours: 2.0
+  GW170608_020116:
+    case: sim_tiling_GW170608_020116
+    label: GW170608_020116 (GWTC-2.1, 340 Mpc)
+    late_hours: 2.0
+  S190924h:
+    case: sim_tiling_S190924h
+    label: S190924h (GW190924_021846, GWTC-2.1, 546 Mpc)
+    late_hours: 2.0

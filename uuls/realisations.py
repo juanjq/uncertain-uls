@@ -54,6 +54,7 @@ from astropy.coordinates import SkyCoord
 from . import cache, lambda_stat, spectra
 
 VERSION = 3      # bump when the output of `run` changes for the same parameters
+MAX_POISSON_MEAN = 1e15   # counts per bin; numpy refuses means above ~1e19 (absurdly bright scan corners)
 
 
 # --- what an injector returns ------------------------------------------------------
@@ -196,9 +197,15 @@ class PWLInjector2D:
 
 @dataclass
 class PWLInjector3D:
-    """Strength = band luminosity L0 [erg/s] in `band_TeV`; (bin, d) drawn from the full map
-    (or inside the mask), amplitude phi0(L0, d) from `spectra.amplitude_from_luminosity`.
-    Position uniform inside the bin (bin centre with jitter=False)."""
+    """Strength = band luminosity L0 [erg/s] in `band_TeV`; amplitude phi0(L0, d) from
+    `spectra.amplitude_from_luminosity`.
+
+    sky_distance="skymap" (default): (bin, d) drawn from the map's distance ansatz over the full
+    map, or inside `support` (bool (ny, nx), e.g. the ROI) if given, else inside the GW mask with
+    restrict_to_mask; position uniform inside the bin (bin centre with jitter=False).
+    sky_distance="pe": (ra, dec, d) of one sample drawn uniformly from `pe` (table or dict with
+    ra, dec [deg], luminosity_distance [Mpc]; subset it to condition on a region), position
+    exact; params iy, ix are the bin of gwmap.geom holding it (-1 outside)."""
     gwmap: object
     band_TeV: tuple = (0.6, 20.0)
     index: float = 2.0
@@ -206,25 +213,56 @@ class PWLInjector3D:
     restrict_to_mask: bool = False
     apply_k_correction: bool = False
     jitter: bool = True
+    sky_distance: str = "skymap"
+    pe: object = field(default=None, repr=False)
+    support: np.ndarray = field(default=None, repr=False)
 
-    def __call__(self, rng, strength) -> Injection:
-        mask = self.gwmap.mask if self.restrict_to_mask else None
+    def __post_init__(self):
+        if self.sky_distance not in ("skymap", "pe"):
+            raise ValueError(f"sky_distance must be 'skymap' or 'pe', got {self.sky_distance!r}")
+        if self.sky_distance == "pe":
+            if self.pe is None:
+                raise ValueError("sky_distance='pe' needs pe (ra, dec, luminosity_distance)")
+            self._pe = {k: np.asarray(self.pe[k], dtype=float) for k in ("ra", "dec", "luminosity_distance")}
+        if self.support is not None:
+            self.support = np.asarray(self.support, dtype=bool)
+
+    def _draw(self, rng):
+        if self.sky_distance == "pe":
+            k = int(rng.integers(self._pe["ra"].size))
+            ra, dec, d = (float(self._pe[c][k]) for c in ("ra", "dec", "luminosity_distance"))
+            coord = SkyCoord(ra=ra * u.deg, dec=dec * u.deg, frame="icrs")
+            geom = self.gwmap.geom.to_image()
+            inside = coord.separation(geom.center_skydir).deg < 90 and bool(np.all(geom.contains(coord)))
+            ix, iy = (int(np.ravel(v)[0]) for v in geom.coord_to_idx(coord)) if inside else (-1, -1)
+            return iy, ix, d, coord, {"ra": ra, "dec": dec, "pe_index": k}
+        mask = self.support if self.support is not None else (self.gwmap.mask if self.restrict_to_mask else None)
         draw = sample_sky_and_distance(self.gwmap, 1, rng, sky_mask=mask)
         iy, ix, d = int(draw["iy"][0]), int(draw["ix"][0]), float(draw["distance"][0])
+        coord, pos = _position(self.gwmap, iy, ix, rng, self.jitter)
+        return iy, ix, d, coord, pos
+
+    def __call__(self, rng, strength) -> Injection:
+        iy, ix, d, coord, pos = self._draw(rng)
         if d <= 0:
             raise ValueError("Sampled distance <= 0: r_grid must start above 0.")
         amp = spectra.amplitude_from_luminosity(
             strength, d * u.Mpc, np.asarray(self.band_TeV) * u.TeV, index=self.index,
             e_ref=self.e_ref_TeV * u.TeV, redshift="auto" if self.apply_k_correction else None,
             apply_k_correction=self.apply_k_correction)
-        coord, pos = _position(self.gwmap, iy, ix, rng, self.jitter)
         return Injection(coord, _pwl(amp, self.index, self.e_ref_TeV),
                          {"iy": iy, "ix": ix, **pos, "distance": d, "amplitude": float(amp)})
 
     def describe(self) -> dict:
-        return {"kind": "pwl_3d", "band_TeV": list(self.band_TeV), "index": self.index,
-                "e_ref_TeV": self.e_ref_TeV, "restrict_to_mask": self.restrict_to_mask,
-                "apply_k_correction": self.apply_k_correction, "jitter": self.jitter}
+        out = {"kind": "pwl_3d", "band_TeV": list(self.band_TeV), "index": self.index,
+               "e_ref_TeV": self.e_ref_TeV, "restrict_to_mask": self.restrict_to_mask,
+               "apply_k_correction": self.apply_k_correction, "jitter": self.jitter}
+        if self.sky_distance != "skymap":          # default keys unchanged (existing cache entries)
+            out.update(sky_distance=self.sky_distance,
+                       pe=_sha1(*(self._pe[c] for c in ("ra", "dec", "luminosity_distance"))))
+        if self.support is not None:
+            out["support"] = _sha1(self.support)
+        return out
 
 
 # --- Poisson fakes ---------------------------------------------------------------------
@@ -252,7 +290,7 @@ def fake_stacked(dataset, coord, spectral_model, seed):
         npred = dataset.npred().data
         n_signal = float(np.nansum(dataset.npred_signal().data))
         dataset.models = None
-    data = np.nan_to_num(npred, copy=True, nan=0.0, posinf=0.0, neginf=0.0)
+    data = np.minimum(np.nan_to_num(npred, copy=True, nan=0.0, posinf=0.0, neginf=0.0), MAX_POISSON_MEAN)
     return np.random.RandomState(seed).poisson(data).astype(float), n_signal
 
 
@@ -285,16 +323,19 @@ def fake_from_runs(dataset, runs, coord, run_spectra, seed, name="model-simulate
         signal = np.clip(np.nan_to_num(signal, nan=0.0, posinf=0.0, neginf=0.0), 0.0, None)
         data = data + signal
         n_signal += float(signal.sum())
-    data = np.clip(data, 0.0, None)      # as MapDataset.npred() before fake()
+    data = np.clip(data, 0.0, MAX_POISSON_MEAN)      # as MapDataset.npred() before fake()
     return np.random.RandomState(seed).poisson(data).astype(float), n_signal
 
 
 def fake_counts(reduced, injection, strength, seed):
-    """Dispatch on the injected spectrum; strength 0 means background only.
+    """Dispatch on the injected spectrum; strength 0 means background only (also for RunSpectra,
+    whose values the injector has already scaled by the strength).
     -> (counts, expected signal counts)."""
     if isinstance(injection.spectrum, RunSpectra):
-        return fake_from_runs(reduced.stacked, reduced.runs, injection.coord,
-                              injection.spectrum, seed)
+        spec = injection.spectrum
+        if strength == 0:
+            spec = RunSpectra(spec.energy_TeV, np.zeros(np.shape(spec.values)), spec.obs_ids)
+        return fake_from_runs(reduced.stacked, reduced.runs, injection.coord, spec, seed)
     model = None if strength == 0 else injection.spectrum
     return fake_stacked(reduced.stacked, injection.coord, model, seed)
 

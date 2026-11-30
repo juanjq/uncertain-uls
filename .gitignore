@@ -18,3 +18,4 @@ data/gw/*
 .vscode/
 .DS_Store
 scratchpad/
+.claude/settings.local.json

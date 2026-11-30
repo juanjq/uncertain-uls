@@ -1,0 +1,34 @@
+# GW170817 (BNS, 40 Mpc) with simulated LST-1 data: four 20 min wobbles at 0.4 deg around the
+# skymap peak (next to NGC 4993). Public GWTC-1 skymap and low-spin PE, prepared by
+# scripts/prepare_gw170817.py. The merger time is moved to the first dark time after `after`
+# with the peak below 54 deg zenith (dec -23.4 culminates at 52 deg from La Palma; the
+# simulst IRFs stop at 60 deg); the skymap is not rotated. Production 2025_2p5 (flux_ul default).
+name: sim_gw170817
+gw:
+  skymap: GW170817.fits
+  pe: GW170817
+t0:
+  mode: observable
+  after: "2026-04-01T12:00:00"
+  max_zenith: 54
+  target: peak
+data:
+  kind: simulst
+  nsb: 0.14
+  seed: 1
+  production: 2025_2p5
+pointings:
+  strategy: wobble
+  start_delay: 60            # s from t0 to the first run
+  n_runs: 4
+  run_duration: 1200         # s
+  offset: 0.4                # deg
+  angles: [0, 90, 180, 270]  # deg, position angle east of north
+analysis:
+  center: auto
+  width: auto
+  margin: 2.5
+  fields:
+    link_deg: 1.0
+  reduce:
+    background: fov

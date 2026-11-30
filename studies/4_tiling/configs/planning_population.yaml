@@ -1,0 +1,8 @@
+# Population weight (docs/study4_design.md Sec. 1.2, Decision 3): every parameter from the recipe's population prior (E_gamma_iso,
+# theta_c truncated to the atlas range, the study-3 baseline nuisances), L_TeV,11h from the Berger chain with its scatter; no
+# average over a prior on L: "the probability of detecting a typical GRB".
+kind: population
+scan: baseline          # studies/3_bayesian/configs/baseline.yaml
+n_events: 50000
+seed: 4000000
+alpha: 0.5

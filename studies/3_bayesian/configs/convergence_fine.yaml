@@ -1,0 +1,41 @@
+# Convergence test (design Sec. 6.2, 9.11): the headline config with the L step and the theta_c step halved (the new theta_c
+# nodes lie between dense atlas nodes: interpolation in theta_v / theta_c) and twice the draws. The quantiles of the posterior
+# must move by less than 0.05 dex with respect to ltev_thetac on the same case (notebook 7).
+description: 'convergence test of ltev_thetac: half the grid steps in L and theta_c, twice the draws (design 6.2, 9.11)'
+model: grb_afterglow
+structure: gaussian
+case: sim_wobble
+others: population
+scan:
+  L_TeV_11h:
+    log: [1.0e38, 1.0e54]
+    n: 201
+    unit: erg/s
+  theta_c:
+    log: [2.04387620717, 38.7464899504]
+    n: 93
+    unit: deg
+solve_for: L_TeV_11h
+priors:
+  E_gamma_iso: {dist: population}
+  Gamma_c: {dist: lognormal, median: 200, sigma_dex: 0.2, min: 50.12, max: 794.3, source: 'Nava Sec. 5.2 / Abe Sec. 3.1, truncated to the atlas
+      range (+-3 sigma)'}
+  beta2: {dist: normal, mean: -1.45, sigma: 0.48, min: -3.0, max: -0.5, source: 'Abe+26 Sec. 3.3, truncated'}
+  p: {dist: normal, mean: 2.2, sigma: 0.1, min: 1.8, max: 2.6, source: 'Abe Sec. 3.2, truncated at +-4 sigma'}
+fixed: {eta_gamma: 0.2, n_ism: 0.1, beta1: 2.0}
+settings: {sky_distance: skymap, anchor_time_h: 11, light_curve: atlas, atlas_spec: dense}
+mc:
+  method: fast
+  n_per_point: 40000
+  seed: 2000000
+  cl: [0.5, 0.9, 0.95]
+  headline_cl: 0.9
+bayes:
+  likelihood: A
+  priors:
+    L_TeV_11h: {dist: loguniform, min: 1.0e40, max: 1.0e52, unit: erg/s, source: 'design 5.1: L_min below the reach of every case, L_max ~ 10
+        x the largest plausible on-axis TeV luminosity'}
+    theta_c: {dist: uniform, min: 2.04387620717, max: 38.7464899504, unit: deg, source: Ronchini+24 (uniform theta_c) truncated to the atlas range
+        (design 12.5)}
+  coords: {L_TeV_11h: log, theta_c: lin}
+  unconstrained: false

@@ -1,0 +1,63 @@
+# Study 4 evaluation grid (docs/study4_design.md Sec. 6.1): the study-3 headline config (ltev_thetac) with theta_c on every
+# fourth dense-atlas node (12 nodes, k = -4, 0, ..., 40 of 3 x 10^(k/36) deg; the cell edges reach the prior edges 2.04 and
+# 38.7 deg exactly), so that all schedules are scored on the same prior in about 5 minutes each. The posterior and the
+# other study-3 statements are not computed here; the figure of merit is bayes.prior_predictive (uuls.tiling.merit).
+# Original header:
+# Study 3 headline: posterior of (L_TeV_11h, theta_c) given the LST-1 non-detection (docs/study3_design.md).
+# The scan part is a study-2 config (the second scan of study 2, with L_TeV_11h as a strength axis on a fine grid and
+# theta_c on the 47 dense atlas nodes); `bayes:` adds the likelihood option and the priors.
+# Run on any case with scan.load-style override: bayes.load("ltev_thetac", case="sim_wobble").
+description: posterior (L_TeV_11h, theta_c), likelihood A, Gaussian jet, dense atlas
+model: grb_afterglow
+structure: gaussian
+case: sim_tiling
+others: population
+
+scan:
+  L_TeV_11h: {log: [1.0e38, 1.0e54], n: 101, unit: erg/s}     # 0.16 dex; edges cover every prior edge of the tests (design 5.1)
+  theta_c:   {log: [2.32279104804, 38.7464899504], n: 12, unit: deg}   # dense atlas nodes k = -4, 0, ..., 40 (every fourth), 3 deg x 10^(k/36)
+solve_for: L_TeV_11h
+
+priors:
+  E_gamma_iso: {dist: population}
+  Gamma_c:  {dist: lognormal, median: 200, sigma_dex: 0.2, min: 50.12, max: 794.3,
+             source: "Nava Sec. 5.2 / Abe Sec. 3.1, truncated to the atlas range (+-3 sigma)"}
+  beta2:    {dist: normal, mean: -1.45, sigma: 0.48, min: -3.0, max: -0.5, source: "Abe+26 Sec. 3.3, truncated"}
+  p:        {dist: normal, mean: 2.2, sigma: 0.1, min: 1.8, max: 2.6, source: "Abe Sec. 3.2, truncated at +-4 sigma"}
+
+fixed:
+  eta_gamma: 0.2
+  n_ism: 0.1
+  beta1: 2.0
+
+settings:
+  sky_distance: skymap        # GWTC-1 PE sky is fixed at NGC 4993: P_R is the map probability (design Sec. 4)
+  anchor_time_h: 11
+  light_curve: atlas
+  atlas_spec: dense           # 47 theta_c nodes, interpolation in theta_v / theta_c (docs/study3_design.md Sec. 6.3)
+
+mc:
+  method: fast
+  n_per_point: 20000
+  seed: 2000000
+  cl: [0.5, 0.9, 0.95]
+  headline_cl: 0.9
+
+bayes:
+  likelihood: A               # 1 - P_det with the power-constrained Lambda* (design Sec. 3, option A)
+  priors:
+    L_TeV_11h: {dist: loguniform, min: 1.0e40, max: 1.0e52, unit: erg/s,
+                source: "design 5.1: L_min below the reach of every case, L_max ~ 10 x the largest plausible on-axis TeV luminosity"}
+    theta_c:   {dist: uniform, min: 2.04387620717, max: 38.7464899504, unit: deg,
+                source: "Ronchini+24 (uniform theta_c) truncated to the atlas range (design 12.5)"}
+  variants:
+    theta_c_loguniform:
+      theta_c: {dist: loguniform, min: 2.04387620717, max: 38.7464899504, unit: deg, source: "design 12.5 variant"}
+    theta_c_population:
+      theta_c: {dist: population, unit: deg}      # Fong+15 lognormal, median 14.1 deg, 0.2 dex, truncated to the grid
+    L_uniform:
+      L_TeV_11h: {dist: uniform, min: 1.0e40, max: 1.0e52, unit: erg/s, source: "main.tex uniform prior; edge-dominated here (design 5.1)"}
+    L_wide:
+      L_TeV_11h: {dist: loguniform, min: 1.0e38, max: 1.0e54, unit: erg/s, source: "edge test: widest edges of the grid"}
+  coords: {L_TeV_11h: log, theta_c: lin}      # HPD regions in (log10 L, theta_c [deg]) (design 12.8)
+  unconstrained: false        # study 4 ranks on the expected value: Lambda* is the background median (tiling.expected_context)

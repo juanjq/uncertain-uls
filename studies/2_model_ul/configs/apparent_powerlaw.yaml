@@ -1,0 +1,24 @@
+# Apparent structure of Ronchini et al. 2024 (Eqs. 11-13, powerlaw) times (t'/11 h)^beta2, with
+# Ronchini's theta_c range (uniform 0.1-30 deg as a grid) and L_TeV_11h solved for.
+description: apparent powerlaw (Ronchini), L_TeV_11h solved for
+model: grb_apparent
+structure: powerlaw
+case: sim_gw170817
+others: benchmark
+scan:
+  L_TeV_11h: {log: [1.0e38, 1.0e55], n: 69, unit: erg/s}
+  theta_c:   {lin: [1, 30], n: 30, unit: deg}
+solve_for: L_TeV_11h
+priors:
+  beta2:    {dist: normal, mean: -1.45, sigma: 0.48, min: -3.0, max: -0.5, source: "Abe+26 Sec. 3.3, truncated"}
+  p:        {dist: normal, mean: 2.2, sigma: 0.1, min: 1.8, max: 2.6, source: "Abe Sec. 3.2, truncated at +-4 sigma"}
+fixed:
+  s: 4.0        # Ronchini+24 show s = 2 and 4
+settings:
+  sky_distance: skymap        # GWTC-1 PE sky is fixed at NGC 4993 (scan.skymap_events)
+mc:
+  method: fast
+  n_per_point: 20000
+  seed: 2000000
+  cl: [0.5, 0.9, 0.95]
+  headline_cl: 0.9

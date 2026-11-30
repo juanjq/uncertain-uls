@@ -1,0 +1,23 @@
+# Power law Gamma = 2 through the scan (design Sec. 5, notebook 9): band luminosity L0 in
+# 0.6-20 TeV solved for, (Omega, d) jointly from the PE samples in the observed region.
+description: power law, L0 solved for, PE route
+model: pwl
+case: sim_gw170817
+others: benchmark
+scan:
+  L0: {log: [1.0e38, 1.0e48], n: 61, unit: erg/s}
+solve_for: L0
+fixed:
+  index: 2.0
+settings:
+  sky_distance: pe
+  band_TeV: [0.6, 20.0]
+mc:
+  method: fast
+  n_per_point: 20000
+  seed: 2000000
+  n_scout: 300
+  n_refine: 500
+  max_sims: 1500
+  cl: [0.5, 0.9, 0.95]
+  headline_cl: 0.9
