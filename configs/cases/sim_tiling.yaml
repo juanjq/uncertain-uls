@@ -1,5 +1,5 @@
 # S191216ap (GW191216_213338, GWTC-3, 340 Mpc): 90% area 480 deg2, about 24 LST fields of
-# 2.5 deg radius, entirely north of dec -25. Chosen in docs/tiling_event_candidates.md.
+# 2.5 deg radius, entirely north of dec -25. Chosen in docs/design/tiling_event_candidates.md.
 # Simulated LST-1 data on a tilepy 2D tiling. The merger time is moved to the first dark
 # time after `after` with the skymap peak below 40 deg zenith; the skymap is not rotated.
 name: sim_tiling

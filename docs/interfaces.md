@@ -308,7 +308,7 @@ def plot(prior, ax=None, n_sample=0, seed=0, log_x=None, ...) -> Axes   # densit
 
 ## `uuls.grbmodel`
 
-Rest-frame model of study 2 (docs/study2_design.md). Times are rest-frame seconds since the merger
+Rest-frame model of study 2 (docs/design/study2.md). Times are rest-frame seconds since the merger
 unless named `t_obs`; angles in degrees; luminosities erg/s in 0.3-1 TeV. A recipe point ("jets") is a
 dict of scalars or (n,) arrays with keys of `recipe.PARAMETERS`; missing keys come from `recipe.BENCHMARK`.
 
@@ -342,7 +342,7 @@ class Atlas(spec, table); Atlas.load(spec=None, root=None, allow_missing=False) 
     # without a p axis the jets' p is ignored in the light curve
 AtlasSpec(name, theta_c, Gamma_c, beta2, theta_v, tau, structure, beta1, p (float | tuple of nodes), ek_ref_erg,
           n_ref_cm3, n_alpha, n_psi, interp="angle"); .nodes() -> [(i, theta_c, Gamma_c, beta2, p)]; .shape (theta_c, Gamma_c, beta2[, p], theta_v, tau)
-    # interp (study 3, docs/study3_design.md Sec. 6.3): "angle" = multilinear in (log theta_c, ..., theta_v, log tau)
+    # interp (study 3, docs/design/study3.md Sec. 6.3): "angle" = multilinear in (log theta_c, ..., theta_v, log tau)
     # (study 2, unchanged, not part of describe()); "x" = between two theta_c nodes a < theta_c < b the table is read at
     # theta_v' = x theta_node, x = theta_v / theta_c (clamped to the node range, 90 deg), and the two values are
     # interpolated linearly in log theta_c. On a node the two modes agree exactly.
@@ -420,7 +420,7 @@ def calibration_sample(fields, injector, x_ul_full, n_per_strength=150) -> dict 
 def validation_strengths(x_ul_full) -> np.ndarray # VALIDATION_FACTORS x the full UL rounded to 2 digits
 def prepare_case(case) -> dict                                     # study-1 fields, injector, Lambda_obs, bkg, resp
 def npred_check(resp, reduced, coord, amplitude=1e-11, index=2.0, k_field=0) -> dict   # fast vs gammapy s_b
-# study 3 (docs/study3_design.md Secs. 3, 11); none of them changes what the functions above return
+# study 3 (docs/design/study3.md Secs. 3, 11); none of them changes what the functions above return
 def with_target(resp, target, lambda_bkg, p_bkg=None) -> Response   # p_bkg given: used instead of the empirical fraction
 def background_tail(resp, target) -> float          # analytic P_bkg(Lambda > target) = 1 - (prod_b (1 - P_b(0)))^alpha_bkg,
                                                     # alpha_bkg of resp; for targets beyond the reach of the background sample
@@ -440,7 +440,7 @@ its spread over the alpha range, not the peak / indep bounds. Batch validation a
 
 ## `uuls.scan`
 
-Study 2 scans (docs/study2_design.md Secs. 0, 2, 4). Config YAML in `studies/2_model_ul/configs/`.
+Study 2 scans (docs/design/study2.md Secs. 0, 2, 4). Config YAML in `studies/2_model_ul/configs/`.
 Conditional statement: events are drawn inside the observed region (a bin of a field's ROI), and every result
 carries `region_prob` (GW probability of that region) next to the CL, never multiplied. CL levels from
 `mc.cl`, headline `mc.headline_cl` (default 0.9).
@@ -494,7 +494,7 @@ def store_fast_point(cfg, ctx, point, strengths, threshold, p, draws) -> dict   
                                                     # write from the per-draw p (n_x, n) (if absent) and returns it
 ```
 
-Threshold: Lambda* = ulfit.target_lambda (power-constrained; docs/study2_design.md Sec. 9); the unconstrained
+Threshold: Lambda* = ulfit.target_lambda (power-constrained; docs/design/study2.md Sec. 9); the unconstrained
 Lambda* = Lambda_obs comes with every fast result. Quoted solve limits: the fast curve; full-MC check by
 `limit_method` (probit fit for steep curves, `spot_check` for flat ones).
 Per point one cache entry ("scan_point"; method-specific key; unconstrained entries add the threshold). Seeds: mc.seed at every point and column
@@ -505,7 +505,7 @@ L_TeV_11h x ratio_run. Batch: `scripts/run_scan.py <config> [--case] [--solve] -
 
 ## `uuls.bayes`
 
-Study 3 (docs/study3_design.md; implementation notes there too). Posterior of the parameters of interest psi (the scan
+Study 3 (docs/design/study3.md; implementation notes there too). Posterior of the parameters of interest psi (the scan
 axes, at most 3) given the non-detection: posterior ~ prior x L(psi), L(psi) = E over the draws of the per-draw
 likelihood, option A: 1 - P_det (the study-2 map). Conditional on the observed region; `region_prob` always beside it.
 Config: a study-2 config plus a `bayes:` section (`scan.load` refuses unknown sections, so `bayes.load` removes it first).
@@ -602,7 +602,7 @@ def max_error(model, jets, theta_v, ref) -> (n,) dex; summary(err, tolerance=0.0
 ```
 
 
-## `uuls.tiling` (study 4, docs/study4_design.md)
+## `uuls.tiling` (study 4, docs/design/study4.md)
 
 Scheduling and the figure of merit. Nothing here simulates data; heavy steps are cached ("tiling_*", "planning_*").
 A `Schedule` is what a strategy returns; `to_pointings` turns it into the `Pointings` table every other tool reads.
@@ -646,7 +646,7 @@ def write_case(schedule, base_case, name, ...) -> Path            # configs/case
 `uuls.pointings`: new strategy `file` (case level) reads a Pointings ECSV (path relative to the case YAML): the same code
 as `real`. Generated schedules have `meta["strategy"] == "tiling"` (added to `pointings.STRATEGIES`).
 
-## `uuls.planning` (study 4, docs/study4_design.md Sec. 2-3)
+## `uuls.planning` (study 4, docs/design/study4.md Sec. 2-3)
 
 ```python
 NODES: zenith 0-55 deg in 5 deg steps, azimuth sectors (0, 90, 180, 270)

@@ -1,6 +1,6 @@
 # Study 3 design: Bayesian constraints from the LST-1 non-detection
 
-Status: implemented (2026-11-26; see "Implementation notes" at the end for what the implementation decided or changed). Builds on `docs/study2_design.md` (§8 owner decisions) and the
+Status: implemented (2026-11-26; see "Implementation notes" at the end for what the implementation decided or changed). Builds on `docs/design/study2.md` (§8 owner decisions) and the
 owner's method notes (`../../main.tex`, Sec. "Bayesian methodology", "Choice of prior", "Comparison"). Cases:
 `sim_gw170817`, `sim_wobble`, `sim_tiling`; `real_S240615dg` when its DL3 is here.
 

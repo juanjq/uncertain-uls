@@ -1,5 +1,5 @@
 """Study 3: the Bayesian posterior of the model parameters given the LST-1 non-detection
-(docs/study3_design.md; the decisions below are the owner's, 2026-11-26, and are documented here, in the
+(docs/design/study3.md; the decisions below are the owner's, 2026-11-26, and are documented here, in the
 notebooks of studies/3_bayesian and in docs/interfaces.md).
 
     bcfg = load("ltev_thetac")                      # study-2 config + `bayes:` section (ConfigError lists every problem)
@@ -31,8 +31,8 @@ Decisions (each is the design's section of the same number; 12.n = the owner's o
     derived numbers (mixture, region_posterior). P_R is the GW-map probability of the region for
     sky_distance "skymap" (sim_gw170817's PE sky is fixed), the PE fraction is `pe_in_region_frac`.
   - Priors (12.4, 12.5). Loguniform in L_TeV_11h with both edges quoted (default [1e40, 1e52] erg/s) and in E_gamma_iso
-    ([1e47, 1e53] erg); theta_c uniform over the atlas range actually used (see the config; 3-30 deg with the
-    slim atlas, because the dense nodes beyond it are not built); log-uniform and population variants. A uniform
+    ([1e47, 1e53] erg); theta_c uniform over the atlas range actually used (see the config; 2.04-38.7 deg, the
+    dense atlas nodes, for the headline); log-uniform and population variants. A uniform
     prior in L is available as a variant but is not used for the headline: the ceiling c(theta_c) = P_det(L -> inf)
     is below 1 for narrow jets, so 1 - P_det does not vanish at large L and the upper edge would set the limit.
     Nuisances: exactly the study-2 priors, so 1 - P_det is identical.

@@ -1,9 +1,9 @@
-# Study 4 evaluation grid (docs/study4_design.md Sec. 6.1): the study-3 headline config (ltev_thetac) with theta_c on every
+# Study 4 evaluation grid (docs/design/study4.md Sec. 6.1): the study-3 headline config (ltev_thetac) with theta_c on every
 # fourth dense-atlas node (12 nodes, k = -4, 0, ..., 40 of 3 x 10^(k/36) deg; the cell edges reach the prior edges 2.04 and
 # 38.7 deg exactly), so that all schedules are scored on the same prior in about 5 minutes each. The posterior and the
 # other study-3 statements are not computed here; the figure of merit is bayes.prior_predictive (uuls.tiling.merit).
 # Original header:
-# Study 3 headline: posterior of (L_TeV_11h, theta_c) given the LST-1 non-detection (docs/study3_design.md).
+# Study 3 headline: posterior of (L_TeV_11h, theta_c) given the LST-1 non-detection (docs/design/study3.md).
 # The scan part is a study-2 config (the second scan of study 2, with L_TeV_11h as a strength axis on a fine grid and
 # theta_c on the 47 dense atlas nodes); `bayes:` adds the likelihood option and the priors.
 # Run on any case with scan.load-style override: bayes.load("ltev_thetac", case="sim_wobble").
@@ -34,7 +34,7 @@ settings:
   sky_distance: skymap        # GWTC-1 PE sky is fixed at NGC 4993: P_R is the map probability (design Sec. 4)
   anchor_time_h: 11
   light_curve: atlas
-  atlas_spec: dense           # 47 theta_c nodes, interpolation in theta_v / theta_c (docs/study3_design.md Sec. 6.3)
+  atlas_spec: dense           # 47 theta_c nodes, interpolation in theta_v / theta_c (docs/design/study3.md Sec. 6.3)
 
 mc:
   method: fast

@@ -1,5 +1,5 @@
 """GRB afterglow injector of study 2: one grid point psi, nuisances from their priors, the event
-(Omega, d_L, theta_v) jointly from one GW posterior sample (docs/study2_design.md Secs. 0, 4).
+(Omega, d_L, theta_v) jointly from one GW posterior sample (docs/design/study2.md Secs. 0, 4).
 
     inj = GRBInjector(model, point, priors, pe, run_gti_s, obs_ids, energy_TeV,
                       strength_param=None)

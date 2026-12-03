@@ -1,5 +1,5 @@
 """Study 2 scans: a model, a grid of parameter points, and per point the detection probability
-P_det(psi) = P(Lambda > Lambda* | psi) of a source in the observed region (docs/study2_design.md
+P_det(psi) = P(Lambda > Lambda* | psi) of a source in the observed region (docs/design/study2.md
 Secs. 0, 2, 4).
 
     cfg = load("studies/2_model_ul/configs/baseline.yaml")   # ConfigError lists every problem
@@ -124,7 +124,7 @@ class Axis:
 
 @dataclass
 class Config:
-    """A validated scan config (see the module docstring and docs/study2_design.md Sec. 2)."""
+    """A validated scan config (see the module docstring and docs/design/study2.md Sec. 2)."""
     name: str
     model: str
     structure: str

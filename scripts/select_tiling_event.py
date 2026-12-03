@@ -15,7 +15,7 @@ Steps
    probability seen at zenith < VIS_ZENITH from LST-1 at one instant (best sidereal time).
    P(dec > DEC_MIN | 90% region) is listed as well.
 5. The top candidates' skymaps are copied to data/gw/skymaps/<superevent>.<ext> and the
-   ranked table is printed as Markdown (docs/tiling_event_candidates.md is written by hand
+   ranked table is printed as Markdown (docs/design/tiling_event_candidates.md is written by hand
    from it). PE releases are not downloaded; their Zenodo record is listed.
 
 Usage:  python scripts/select_tiling_event.py [--top 3] [--copy 2] [--out table.md]

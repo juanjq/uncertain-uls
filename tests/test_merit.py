@@ -1,4 +1,4 @@
-"""uuls.tiling.merit: the figure of merit C(S) and the conditional-on-region trap (docs/study4_design.md Secs. 1, 7; tests 4-6)."""
+"""uuls.tiling.merit: the figure of merit C(S) and the conditional-on-region trap (docs/design/study4.md Secs. 1, 7; tests 4-6)."""
 import numpy as np
 import pytest
 

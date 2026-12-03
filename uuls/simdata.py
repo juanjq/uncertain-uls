@@ -3,7 +3,7 @@
     dl3_dir = simulate(pointings, nsb=0.14, source=PowerLawSource(ra, dec, 1e-11), seed=0)
     DataStore.from_dir(dl3_dir)
 
-simulst needs gammapy 1.3 and cannot share a process with this package (gammapy 2.1). `simulate` writes
+simulst needs gammapy 1.3 and cannot share a process with this package (gammapy 2.2). `simulate` writes
 a job file and runs `scripts/simulst_job.py` with the simulst python (`paths.SIMULST_PYTHON`) in offline
 mode (`paths.SIMULST_IRF_ROOT`, `paths.SIMULST_LIBRARY_ROOT`; the IRFs of production "2025_2p5" are read from
 simulst's `data/irf_2p5_gh1p1` unless `SIMULST_IRF_2P5_ROOT` is set). The result is cached: a second call with

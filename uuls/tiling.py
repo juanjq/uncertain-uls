@@ -1,4 +1,4 @@
-"""Scheduling for study 4: one greedy scheduler, several scores (docs/study4_design.md Secs. 4, 5, 7).
+"""Scheduling for study 4: one greedy scheduler, several scores (docs/design/study4.md Secs. 4, 5, 7).
 
     st = tilepy_settings({"maxRuns": 20, "duration": 20, "maxZenith": 55, "FOV": 2.0, "moonDown": 90})
     sl = slots(skymap, start, t0, st)                  # the dark-time slots, tilepy's own list
@@ -198,7 +198,7 @@ def zenith_table(cands: Candidates, sl: Slots, settings: dict | None = None) -> 
 def coverage_mask(zen: dict, cov: dict, margin: int = 1) -> np.ndarray:
     """(n_cand, n_slot) bool: simulst can simulate a run pointed at the candidate in the slot, tested at the start, middle and end
     of the run (`simdata.coverage_ok`, nearest grid cell and `margin` neighbours). Put it in `zen["ok"]` and `visible` applies it
-    (docs/study4_design.md implementation note 8)."""
+    (docs/design/study4.md implementation note 8)."""
     from . import simdata
 
     ok = np.ones(zen["start"].shape, bool)

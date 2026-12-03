@@ -1,4 +1,4 @@
-"""uuls.tiling: scheduler, refinement, fairness (docs/study4_design.md Sec. 8, items 1-3, 10)."""
+"""uuls.tiling: scheduler, refinement, fairness (docs/design/study4.md Sec. 8, items 1-3, 10)."""
 import copy
 
 import astropy.coordinates as co

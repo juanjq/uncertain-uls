@@ -1,4 +1,4 @@
-"""uuls.planning: the planning response, the L average, stacking (docs/study4_design.md Sec. 8, items 7-9)."""
+"""uuls.planning: the planning response, the L average, stacking (docs/design/study4.md Sec. 8, items 7-9)."""
 import numpy as np
 import pytest
 from scipy.special import exp1

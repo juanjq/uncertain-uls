@@ -17,7 +17,7 @@ Standardized with `uuls.gwpe.standardize` (equal-weight mixture, 5000 samples pe
 
 GW170608_020116 has no S-name (an O2 event); `GW170608_020116` is used as its name everywhere. S190924h is GW190924_021846.
 Only these two files were taken from Zenodo record 6513631 (GWTC-2.1); the study 4 robustness events are listed in
-`docs/tiling_event_candidates.md`.
+`docs/design/tiling_event_candidates.md`.
 
 ## `gw/skymaps/`
 

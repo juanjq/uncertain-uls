@@ -1,5 +1,5 @@
 # Study 3, power law (Gamma = 2, band 0.6-20 TeV, skymap route): the steep-curve case of the classical comparison
-# (docs/study3_design.md Sec. 9, item 9). Same scan as study 2's pwl_skymap with a finer L0 axis. The jet models have broad
+# (docs/design/study3.md Sec. 9, item 9). Same scan as study 2's pwl_skymap with a finer L0 axis. The jet models have broad
 # detection curves (study 2, Sec. 9), the power law a steep one, where a Bayesian limit with a uniform prior should approach
 # the frequentist limit within the width of the curve.
 description: power law, posterior of L0, skymap route

@@ -12,7 +12,7 @@ Status (2026-11-30): studies 0-4 are implemented; study 4 is closed (§13); the 
 - Blockers found:
   1. `notebooks/1_grb_model.ipynb` was committed with an unresolved merge conflict (`<<<<<<< HEAD` at line 298). It does not open.
   2. No conda env on this machine has `ligo.skymap` or `tilepy`. The `gw-gamma-global-uls` env is not here.
-  3. simulst pins gammapy 1.3; gwuls uses gammapy 2.1. They cannot share one Python process.
+  3. simulst pins gammapy 1.3; this package uses gammapy 2.2. They cannot share one Python process.
   4. simulst offline mode needs `data/irf` (79 MB from PIC) and the rebuilt library; neither is on this machine.
   5. The real S240615dg `.pkl`/DL3 are not here (you will copy them).
 
@@ -273,34 +273,34 @@ Frequentist method (notes Sec. "Frequentist methodology"), as implemented in stu
 | Λ_ref = max(Λ_obs, median of background) | `ulfit.target_lambda` | same (power-constrained limit, CL(0) = 0.5) |
 | CL = P(Λ ≥ Λ_ref \| λ), probit fit in log λ | `ulfit` uses Λ > Λ_ref (no difference for continuous Λ) | same; flat curves: fast curve + full-MC spot checks |
 | nuisances drawn from sky map / PE, d_L from the DISTMU/DISTSIGMA/DISTNORM ansatz, θ_v jointly with d_L | `gwmap`, `grbmodel.injector` (one PE sample gives Ω, d_L, θ_v) | same |
-| nuisances from the full sky map | draws outside the observed region are dropped; CL quoted "assuming the source was in the observed region" next to its GW probability (§10, study2_design §8) | owner decision; differs |
+| nuisances from the full sky map | draws outside the observed region are dropped; CL quoted "assuming the source was in the observed region" next to its GW probability (§10, docs/design/study2.md §8) | owner decision; differs |
 | 95% CL as the example | study 1: 0.95; study 2: 0.9 by default, a parameter | owner decision |
 | (not in the notes) | `method="fast"` (`uuls.response`, Poisson tails), full MC as reference | addition |
 
-Bayesian method (notes Sec. "Bayesian methodology"): mapped in `docs/study3_design.md` §1, §3–§5. In short, the notes' eq. `like` (step at the flux UL) is kept only to reproduce Ronchini et al. 2024; eq. `like2` (likelihood ratio) becomes the per-bin Poisson ratio of correlated counts; the headline is 1 − P_det with the global Λ and the same Λ_ref as study 2. Posterior ∝ L π Δλ as in the notes. Prior: the notes recommend uniform in λ; here the likelihood does not vanish at large L (off-axis jets), so a uniform prior lets the upper edge set the limit. Log-uniform with both edges quoted is used instead, and uniform is shown as a variant.
+Bayesian method (notes Sec. "Bayesian methodology"): mapped in `docs/design/study3.md` §1, §3–§5. In short, the notes' eq. `like` (step at the flux UL) is kept only to reproduce Ronchini et al. 2024; eq. `like2` (likelihood ratio) becomes the per-bin Poisson ratio of correlated counts; the headline is 1 − P_det with the global Λ and the same Λ_ref as study 2. Posterior ∝ L π Δλ as in the notes. Prior: the notes recommend uniform in λ; here the likelihood does not vanish at large L (off-axis jets), so a uniform prior lets the upper edge set the limit. Log-uniform with both edges quoted is used instead, and uniform is shown as a variant.
 
-Owner decisions on the study 3 design (2026-11-26): all ten recommendations of `docs/study3_design.md` §12 accepted, on condition that each is documented where it is implemented.
+Owner decisions on the study 3 design (2026-11-26): all ten recommendations of `docs/design/study3.md` §12 accepted, on condition that each is documented where it is implemented.
 
 ## 12. Study 4 (2026-11-27)
 
-Study 4 design: `docs/study4_design.md`. The owner accepted all 11 recommendations of its decision list; what was chosen, where it is implemented, and which decisions
+Study 4 design: `docs/design/study4.md`. The owner accepted all 11 recommendations of its decision list; what was chosen, where it is implemented, and which decisions
 are conditional or still open are in its section "Decisions (2026-11-27)", and the ambiguities resolved while implementing in "Implementation notes". Tool interfaces: `docs/interfaces.md`
 (`uuls.tiling`, `uuls.planning`).
 
 ## 13. Study 4 closed (2026-11-30)
 
-Owner decision: study 4 stops here. Result: on S191216ap, GW170608_020116 and S190924h the model-aware schedules (S2-S4) match standard tilepy tiling within 1% in C(S), below the 1-2% accuracy of the planning response; full simulst DL3 (27 runs) agrees with the expected values. Conclusion: for these events and this GRB model, GW-probability tiling is sufficient. Not done, and what would reopen it: a case built to separate the strategies (nearby event with strong distance gradients across the region, or a narrow detectability window), shortlist rescoring with the full response, tilepy 3D with GLADE+. Known simulst crash at zenith 39-40 deg, azimuth near north (masked in study 4, see study4_design.md Implementation notes) still to be fixed in simulst.
+Owner decision: study 4 stops here. Result: on S191216ap, GW170608_020116 and S190924h the model-aware schedules (S2-S4) match standard tilepy tiling within 1% in C(S), below the 1-2% accuracy of the planning response; full simulst DL3 (27 runs) agrees with the expected values. Conclusion: for these events and this GRB model, GW-probability tiling is sufficient. Not done, and what would reopen it: a case built to separate the strategies (nearby event with strong distance gradients across the region, or a narrow detectability window), shortlist rescoring with the full response, tilepy 3D with GLADE+. Known simulst crash at zenith 39-40 deg, azimuth near north (masked in study 4, see docs/design/study4.md Implementation notes) still to be fixed in simulst.
 
 ## 14. Status at v0.1.0 (2026-11-30)
 
 Done:
 - Tools in `uuls/` and the tool notebooks of `studies/0_tools/` (§1, §8).
 - Study 1, 2D flux UL, fast and full Monte Carlo, on `sim_wobble`, `sim_tiling` and `sim_gw170817` (§3, §10).
-- Study 2, model parameter limits with the shared fast response and the atlas (§4, §11; `docs/study2_design.md`).
-- Study 3, Bayesian likelihood of no detection, compared with study 2 (§5, §11; `docs/study3_design.md`).
-- Study 4, model-aware against standard tiling, closed with the result of §13 (§6, §12; `docs/study4_design.md`).
+- Study 2, model parameter limits with the shared fast response and the atlas (§4, §11; `docs/design/study2.md`).
+- Study 3, Bayesian likelihood of no detection, compared with study 2 (§5, §11; `docs/design/study3.md`).
+- Study 4, model-aware against standard tiling, closed with the result of §13 (§6, §12; `docs/design/study4.md`).
 
 Pending:
 - Real data: `real_S240615dg` is not run because its DL3 is not accessible. The background estimate on real data (§10 item 2) and the regression against the old `gwuls` number (§3, phi0 = 2.34e-12) depend on it.
-- Study 3: dense atlas tolerance not met and the Gamma_c refinement not built, option D on real data, detected-outcome posterior, injection recovery on `sim_tiling` (`docs/study3_design.md` §13 notes 7 and 14).
-- Study 4: items listed in §13 and in "Pending / open items" of `docs/study4_design.md`; simulst fix for the zenith 39-40 deg crash.
+- Study 3: dense atlas tolerance not met and the Gamma_c refinement not built, option D on real data, detected-outcome posterior, injection recovery on `sim_tiling` (`docs/design/study3.md` §13 notes 7 and 14).
+- Study 4: items listed in §13 and in "Pending / open items" of `docs/design/study4.md`; simulst fix for the zenith 39-40 deg crash.

@@ -1,4 +1,4 @@
-# Events of study 4 (docs/study4_design.md Sec. 0.4, Decisions 5 and 10). `case` is S0's case (tilepy 2D at the case's merger time);
+# Events of study 4 (docs/design/study4.md Sec. 0.4, Decisions 5 and 10). `case` is S0's case (tilepy 2D at the case's merger time);
 # the `late` variant moves the merger time to `late_hours` before the skymap peak first comes below the zenith limit.
 events:
   S191216ap:

@@ -1,4 +1,4 @@
-# Population weight (docs/study4_design.md Sec. 1.2, Decision 3): every parameter from the recipe's population prior (E_gamma_iso,
+# Population weight (docs/design/study4.md Sec. 1.2, Decision 3): every parameter from the recipe's population prior (E_gamma_iso,
 # theta_c truncated to the atlas range, the study-3 baseline nuisances), L_TeV,11h from the Berger chain with its scatter; no
 # average over a prior on L: "the probability of detecting a typical GRB".
 kind: population

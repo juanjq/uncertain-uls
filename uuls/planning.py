@@ -1,4 +1,4 @@
-"""Planning response and the constraining-power weight W of study 4 (docs/study4_design.md Secs. 2 and 3).
+"""Planning response and the constraining-power weight W of study 4 (docs/design/study4.md Secs. 2 and 3).
 
     tpl = templates()                                            # exposure and background of a 20-min run per zenith node
     ev = planning_events(sky, pe, n=50000, seed=0)               # (Omega, d, theta_v) drawn from the GW map in its 95% region
@@ -33,17 +33,18 @@ Templates (`templates`). One background-only simulst run of 20 min per (zenith, 
 chain as the data (`simdata.simulate`, `reduce.from_dl3`, `response.build_field`), so exposure x dE x edisp fraction, the
 correlated background mu and the correlated PSF kernels are the response's own arrays; only their azimuthal and
 azimuth-sector averages are taken here. Design Sec. 3 proposes simulst `simulate_maps` for this; the DL3 route was taken
-instead (docs/study4_design.md, implementation note 3).
+instead (docs/design/study4.md, implementation note 3).
 
 State and approximations (all validated in studies/4_tiling/2_planning_response.ipynb; the comparison between strategies
 never uses this module's numbers, only `uuls.response` on simulated data):
   - a source is placed at the centre of a bin (no bilinear split over four bins);
   - mu and k are the same for every patch bin (the background and the GW map vary slowly over 0.3 deg);
-  - two tiles seeing the same event (partly overlapping discs) combine as independent fields, 1 - P = (1 - P_1)(1 - P_2),
-    with the L average taken per tile: the exact combination averages the product over L, which is larger
-    in the product-of-averages form only for events that are well detected by both; stacking inside one field
-    (revisits, S4) adds counts and background before the lookup;
-  - the azimuth of the tile is averaged out (the sector spread of the templates is reported by `Templates.az_spread`).
+  - two tiles seeing the same event (partly overlapping discs) combine as independent fields at fixed L,
+    1 - P(L) = (1 - P_1(L))(1 - P_2(L)), and the L average is taken afterwards (`WeightModel.surv`): the source has
+    one luminosity in both tiles, so averaging per tile first overcounts overlaps (docs/design/study4.md, note 13);
+    stacking inside one field (revisits, S4) adds counts and background before the lookup;
+  - the planning interpolates the templates in zenith, azimuth (between the two nearest sectors) and offset
+    (docs/design/study4.md, note 14; the sector spread is reported by `Templates.az_spread`).
 """
 from __future__ import annotations
 

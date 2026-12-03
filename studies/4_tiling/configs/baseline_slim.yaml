@@ -1,4 +1,4 @@
-# Study 4 cross-evaluation grid for the population weight (docs/study4_design.md Sec. 6.3, Decision 3): the study-3 baseline config
+# Study 4 cross-evaluation grid for the population weight (docs/design/study4.md Sec. 6.3, Decision 3): the study-3 baseline config
 # (E_gamma_iso, theta_c; L_TeV,11h from the Berger chain with scatter) with theta_c on every fourth dense-atlas node (12 nodes,
 # 2.32-38.7 deg), as ltev_thetac_slim. The population weight of the cross evaluation is the `E_population` variant of E_gamma_iso and the
 # population theta_c (see studies/4_tiling/5-7 notebooks); the log-uniform headline prior is also available from the same grid.

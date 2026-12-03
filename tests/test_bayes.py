@@ -1,4 +1,4 @@
-"""Tests of uuls.bayes (docs/study3_design.md Sec. 9, items 1-6) on synthetic grids and on tests/toy.py."""
+"""Tests of uuls.bayes (docs/design/study3.md Sec. 9, items 1-6) on synthetic grids and on tests/toy.py."""
 import sys
 from pathlib import Path
 from types import SimpleNamespace

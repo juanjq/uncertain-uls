@@ -1,4 +1,4 @@
-"""Checks of study 3 that need the full Monte Carlo or a second sampler (docs/study3_design.md Sec. 9, items 7, 8, 10).
+"""Checks of study 3 that need the full Monte Carlo or a second sampler (docs/design/study3.md Sec. 9, items 7, 8, 10).
 
     truths = sbc_truths(bcfg, lik, n=300, seed=1)               # psi from the prior, theta_c on its nodes
     y = run_outcomes(bcfg, ctx, truths)                         # full MC: is Lambda > Lambda* ?  (cached)

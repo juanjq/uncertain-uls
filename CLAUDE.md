@@ -13,14 +13,15 @@
 ## Notebooks
 - Run top to bottom, in their numbered order. One task per notebook.
 - One purpose per cell. A short markdown cell before each code cell says what it does and why, in plain sentences.
-- Tone: written by a physicist for colleagues. No emoji, no "Let's", no bold on every other word, no summary table after every step, no "Key takeaways", no long dash chains.
+- Tone: written by a physicist for colleagues. No emoji, no "Let's", no "Key takeaways", no long dash chains.
+- Markdown layout: no big blocks of text. Keep the content complete, but structure it: short paragraphs, bullet lists, numbered steps, LaTeX equations (`$...$`, `$$...$$`), **bold** for key terms and headline numbers, *italics* for labels and emphasis, a small table when comparing options, a `>` quote for the main conclusion. Inline HTML colour is stripped by GitHub, so do not rely on it.
 - Show plots in full. Collapse output only when it is extremely long.
 - Save every figure with `uuls.figures.FigureSaver(study, notebook).save(fig, name)`, which writes `outputs/figures/<study>/<notebook>/<name>.{png,pdf}`.
 - Every notebook states its inputs (config, cache keys) at the top and its outputs at the bottom.
 - Commit notebooks with outputs (the owner wants to read results on GitHub). Check the JSON is valid (no merge markers) before finishing.
 
 ## Environments
-- Main: `env/uncertain-uls.yml` (gammapy 2.1, ligo.skymap, tilepy, emcee). Python at `$UULS_PYTHON` or the `uncertain-uls` conda env.
+- Main: `env/uncertain-uls.yml` (gammapy 2.2, ligo.skymap, tilepy, emcee). Python at `$UULS_PYTHON` or the `uncertain-uls` conda env.
 - simulst runs in its own env (gammapy 1.3) and is only ever called as a subprocess through `uuls.simdata`. Never import simulst from the main env.
 - Machine has 2 CPUs. Keep test and notebook defaults small (seconds to minutes); large runs go through `scripts/` for the cluster.
 

@@ -1,4 +1,4 @@
-# Baseline scan of study 2 (docs/study2_design.md Sec. 2): P_det on (E_gamma_iso, theta_c),
+# Baseline scan of study 2 (docs/design/study2.md Sec. 2): P_det on (E_gamma_iso, theta_c),
 # Gaussian jet (Nava/Ronchini convention), light curve from the slim atlas, L_TeV_11h from the
 # Berger chain with its scatter (dlogLX, log10_R) as nuisances.
 description: baseline (E_gamma_iso, theta_c) grid

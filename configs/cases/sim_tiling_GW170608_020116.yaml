@@ -1,4 +1,4 @@
-# Study 4 robustness event GW170608_020116 (GWTC-2.1, 340 Mpc, 90% area 379 deg2, 19 nominal fields; docs/tiling_event_candidates.md).
+# Study 4 robustness event GW170608_020116 (GWTC-2.1, 340 Mpc, 90% area 379 deg2, 19 nominal fields; docs/design/tiling_event_candidates.md).
 # Same settings as sim_tiling (2.0 deg tiles, 20 min runs, zenith < 55 deg, background fov); the merger time is moved to the first
 # dark time after `after` with the skymap peak below 40 deg zenith (RA 8.2 h culminates near midnight in late January).
 name: sim_tiling_GW170608_020116

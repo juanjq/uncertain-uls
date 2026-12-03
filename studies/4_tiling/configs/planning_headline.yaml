@@ -1,4 +1,4 @@
-# Weight of the headline model-aware strategies (S2, S3, S4): the study-3 headline prior (docs/study4_design.md Decision 3).
+# Weight of the headline model-aware strategies (S2, S3, S4): the study-3 headline prior (docs/design/study4.md Decision 3).
 # `scan` is a study-3 config (path relative to the repository): its model, structure, nuisance priors, fixed values and the
 # `bayes.priors` of L_TeV_11h (log-uniform [1e40, 1e52] erg/s) and theta_c (uniform [2.04, 38.7] deg) give the weight.
 kind: L_average

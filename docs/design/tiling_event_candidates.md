@@ -26,7 +26,7 @@ tarballs under `cache/gwtc_skymaps/`.
   `combined_PEDataRelease.hdf5`) carries `theta_jn` in its posterior samples, so this
   criterion does not separate the candidates. This holds for the release formats; it has not
   been checked file by file, since no PE file was downloaded.
-- NS content is not required (decision 4 in `docs/plan.md`).
+- NS content is not required (decision 4 in `docs/design/plan.md`).
 
 ## Ranked table (top 15)
 

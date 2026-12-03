@@ -1,7 +1,7 @@
 # Study 4 design: model-aware tiling against standard tiling
 
-Status: design (2026-11-27); implemented the same day, see "Decisions (2026-11-27)" and "Implementation notes" at the end. Builds on `docs/plan.md` §6, §9–§11, `docs/study2_design.md` §8–9,
-`docs/study3_design.md` §4, §12–13, `docs/interfaces.md`, `docs/tiling_event_candidates.md` and
+Status: design (2026-11-27); implemented the same day, see "Decisions (2026-11-27)" and "Implementation notes" at the end. Builds on `docs/design/plan.md` §6, §9–§11, `docs/design/study2.md` §8–9,
+`docs/design/study3.md` §4, §12–13, `docs/interfaces.md`, `docs/design/tiling_event_candidates.md` and
 `configs/cases/sim_tiling.yaml`. Nothing here changes a result of studies 1–3.
 
 ## 0. Proposed decisions in one place
@@ -17,7 +17,7 @@ Status: design (2026-11-27); implemented the same day, see "Decisions (2026-11-2
 3. The score is computed by a planning response (radial exposure and background templates from simulst maps at
    zenith nodes, §3). The comparison never uses the planning response: every schedule is evaluated with the same
    `uuls.response` on simulated maps, then the final schedules with simulst DL3 and the study 1–3 tools (§6).
-4. Events: S191216ap (`sim_tiling`), plus GW170608_020116 and S190924h_021846 from `docs/tiling_event_candidates.md`.
+4. Events: S191216ap (`sim_tiling`), plus GW170608_020116 and S190924h_021846 from `docs/design/tiling_event_candidates.md`.
 5. Fairness: same slots (start, duration, number), same tile radius, same maximum zenith, same t₀, same candidate
    centres, same analysis (fields, ROI, Λ*, background method). Checked by one function, not by hand (§5).
 

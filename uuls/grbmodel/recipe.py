@@ -14,7 +14,7 @@ The chain (all vectorised, numpy broadcasting):
     R_dec       = (17 E_k_iso / (16 pi m_p c^2 n Gamma_c^2))^(1/3)    (Abe Eq. 6)
     t_dec_core  = R_dec / (2 c Gamma_c^2)                             (prefactor assumed, as in the old code)
 
-Conventions settled for study 2 (docs/study2_design.md Sec. 8):
+Conventions settled for study 2 (docs/design/study2.md Sec. 8):
 
 * 11 h anchor. L_X_11h and L_TeV_11h are read at rest-frame time t' = 11 h. Neither Nava (2020) nor
   Abe et al. (2026) mention z when they build the on-axis light curve, and the old repo

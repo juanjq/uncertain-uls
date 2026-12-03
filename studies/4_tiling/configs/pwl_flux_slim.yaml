@@ -1,4 +1,4 @@
-# Study 4 cross evaluation, power law column (docs/study4_design.md Sec. 6.3): the 2D flux model of studies 1 and 2 (Gamma = 2 point source
+# Study 4 cross evaluation, power law column (docs/design/study4.md Sec. 6.3): the 2D flux model of studies 1 and 2 (Gamma = 2 point source
 # in the GW 95% region, flux amplitude phi0 at 1 TeV), which works on several fields (the 3D power law of study 3, `pwl_skymap`, needs a
 # single field). Prior: log-uniform phi0 over the range of the study-1 limits; the power-law weight of the schedules is "the probability
 # of detecting a Gamma = 2 point source of unknown flux".

@@ -21,7 +21,7 @@ ignores the jets' p in the light curve. Multilinear interpolation in (log theta_
 theta_v, log tau); in tau the edge segments are extrapolated (exact at early tau, where every element still
 coasts and the light curve is a pure t^beta1 power law); the other axes refuse points outside the nodes.
 
-Interpolation in theta_c (study 3, docs/study3_design.md Sec. 6.3), `AtlasSpec.interp`:
+Interpolation in theta_c (study 3, docs/design/study3.md Sec. 6.3), `AtlasSpec.interp`:
   "angle" (default; study 2): multilinear in log theta_c as above.
   "x": the off-axis flux depends steeply on x = theta_v / theta_c (the jet is close to self-similar in it),
        so between two theta_c nodes a < theta_c < b the table is read at theta_v' = x theta_node at
@@ -176,7 +176,7 @@ def _theta_v_nodes():
 
 TAU_NODES = _r(10.0 ** (np.arange(-48, 193) / 24.0))     # 1e-2 to 1e8, 24 per decade
 
-# Slim first version (docs/study2_design.md Sec. 3.2): theta_c only at the 10 scan values. beta2
+# Slim first version (docs/design/study2.md Sec. 3.2): theta_c only at the 10 scan values. beta2
 # nodes span the truncated prior [-3, -0.5] (7 nodes, step 0.417; the design's -2.9..-0.5 would
 # need extrapolation at -3). SLIM: p = 2.2 only. SLIM_P (owner decision 2026-11-25, the default):
 # the same with a p axis at 2.0, 2.2, 2.4 (the light curve's p-dependence reaches 0.3 dex at 90 deg).

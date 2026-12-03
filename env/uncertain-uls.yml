@@ -2,18 +2,22 @@
 #   mamba env create -f env/uncertain-uls.yml
 #   conda activate uncertain-uls
 #   python -m ipykernel install --user --name uncertain-uls
+#
+# gammapy 2.2 is the first release that fixes CVE-2026-134694: gammapy <= 2.1
+# evaluates the WCSSHAPE FITS header keyword as Python code when reading a map.
+# gammapy 2.2 needs Python >= 3.12 and excludes regions 0.12.
 name: uncertain-uls
 channels:
   - conda-forge
 dependencies:
-  - python=3.11
+  - python=3.12
   - numpy<2.3
   - scipy
   - matplotlib
   - astropy
   - healpy
   - ligo.skymap
-  - regions<0.12        # gammapy 2.1 imports a helper removed in regions 0.12
+  - regions>=0.13,<0.14  # gammapy 2.2 works with regions 0.13
   - h5py
   - pyyaml
   - tqdm
@@ -25,5 +29,5 @@ dependencies:
   - nbconvert
   - pip
   - pip:
-      - gammapy==2.1
+      - gammapy==2.2
       - tilepy

@@ -863,7 +863,7 @@ def alpha_for(resp, injector, mc=None, cache_root=None) -> dict:
 # The likelihood options C (main.tex `like`, Ronchini) and D (`like2`) use the counts of one bin per
 # draw, the "source bin": the bin of the patch with the largest correlated signal s_b (over the
 # fields that contain the source). Counts of neighbouring bins share pixels, so a product over the
-# patch would count them more than once (docs/study3_design.md Sec. 3, caveat 1).
+# patch would count them more than once (docs/design/study3.md Sec. 3, caveat 1).
 
 def observed_correlated_counts(resp, fields) -> list:
     """n_b of the data: the stacked counts of each field summed over energy inside the safe mask and
