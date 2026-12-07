@@ -10,7 +10,7 @@ Steps (each expensive one cached by the tool it calls):
     4. background-only Lambda: realisations at zero strength (cache "realisations_fields");
     5. adaptive probit fit of P(Lambda > Lambda*) vs phi0 (ulfit.adaptive_fit; every batch
        cached, so a rerun only redoes the fits);
-    6. closure: an independent sample at phi0_UL, whose detection fraction must be CL.
+    6. closure: an independent sample at phi0_UL, whose fraction above Lambda* must be CL.
 
 Single- and multi-field cases go through the same path (`realisations.run_fields`; a one-field
 list is `realisations.run`). The injector is what differs:

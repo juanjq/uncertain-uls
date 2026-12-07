@@ -1,9 +1,9 @@
-"""Fast detection response: P(Lambda > Lambda*) for a point source without Monte Carlo.
+"""Fast response: P(Lambda > Lambda*) for a point source without Monte Carlo.
 
     resp = build(fields, lambda_obs=obs["lambda"], lambda_bkg=lam_bkg)    # cached ("response")
     s = expected_counts(resp, coord, spectra)       # Signal: correlated signal counts around the source
     p = p_det(resp, s)                              # (n,) P(Lambda > Lambda*)
-    curve = detection_curve(resp, injector, phi0)   # mean over injected positions, method "fast" or "full"
+    curve = exceedance_curve(resp, injector, phi0)   # mean over injected positions, method "fast" or "full"
 
 Why it works. Lambda is built from the energy-summed counts of each bin correlated over a top-hat
 of radius r_c (`lambda_stat`). The correlated count of bin b is a sum of independent Poisson
@@ -218,7 +218,7 @@ class FieldResponse:
 
 @dataclass(eq=False)
 class Response:
-    """Fast detection response of a dataset (one or several fields).
+    """Fast response P(Lambda > Lambda*) of a dataset (one or several fields).
 
     fields: list[FieldResponse]. energy_true_edges: (n_Et + 1,) TeV (common). obs_ids: every run,
     the row order of the `spectra` argument of expected_counts. target, p_bkg, n_bkg: Lambda*,
@@ -619,9 +619,9 @@ def p_det_grid(resp, signal1, strengths, **rule) -> np.ndarray:
 
 # --- consumers: detection curve and UL, fast or full ----------------------------------------
 
-def detection_curve(resp, injector, strengths, method="fast", n_positions=10000, seed=0,
+def exceedance_curve(resp, injector, strengths, method="fast", n_positions=10000, seed=0,
                     fields=None, n_per_strength=200, **run_kwargs) -> dict:
-    """Detection fraction P(Lambda > Lambda*) vs strength for sources drawn by `injector`.
+    """Fraction P(Lambda > Lambda*) vs strength for sources drawn by `injector`.
 
     method "fast": mean of p_det over n_positions positions (`sample_positions`), deterministic
     given seed. method "full": realisations.run_fields on `fields` (n_per_strength per strength,
@@ -657,7 +657,7 @@ def _root_log(f, x_lo, x_hi, level, tol_dex=1e-4):
 
 def fast_upper_limit(resp, injector, cl=0.95, x_lo=1e-14, x_hi=1e-9, n_positions=10000, seed=0,
                      n_grid=41, **rule) -> dict:
-    """Strength where the fast detection fraction (mean of p_det over n_positions positions drawn
+    """Strength where the fast fraction above Lambda* (mean of p_det over n_positions positions drawn
     by `injector`) reaches `cl`: a log grid of n_grid points in [x_lo, x_hi] for the curve, then
     bisection in log10 x to 1e-4 dex. rule: max_rule / alpha / p_bkg of p_det.
     -> dict ul, strength, frac (the grid curve), reached (bool), mc_err_dex (position-sampling

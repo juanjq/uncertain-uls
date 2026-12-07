@@ -1,4 +1,4 @@
-"""Upper limit from a maximum-likelihood fit of the detection probability.
+"""Upper limit from a maximum-likelihood fit of P(Lambda > Lambda*).
 
 Every realisation i has its own strength x_i (phi0 in 2D, L0 in 3D) and gives
 y_i = 1[Lambda_i > Lambda*], a Bernoulli draw with probability
@@ -82,7 +82,7 @@ def probit_eta(t, t_ul, s, f0, c, cl):
     return ndtri((cl - f0) / (c - f0)) + (t - t_ul) / s
 
 
-def detection_probability(t, t_ul, s, f0, c, cl):
+def exceedance_probability(t, t_ul, s, f0, c, cl):
     """f(x) = f0 + (c - f0) Phi(eta) at t = log10 x; equal to `cl` at t = t_ul."""
     return f0 + (c - f0) * ndtr(probit_eta(t, t_ul, s, f0, c, cl))
 
@@ -195,7 +195,7 @@ def probit_band(theta, cov, t_eval, cl, bounds, n_draws=500, seed=0):
     draws = np.random.default_rng(seed).multivariate_normal(theta, cov, n_draws, check_valid="ignore")
     draws = np.clip(draws, [b[0] for b in bounds], [b[1] for b in bounds])
     params = [q[:, None] for q in probit_params(draws, cl)]
-    p = detection_probability(t_eval[None, :], *params, cl)
+    p = exceedance_probability(t_eval[None, :], *params, cl)
     q = np.percentile(p, [2.275, 15.866, 84.134, 97.725], axis=0)
     return {"p_lo_2sigma": q[0], "p_lo_1sigma": q[1], "p_hi_1sigma": q[2], "p_hi_2sigma": q[3]}
 
@@ -354,7 +354,7 @@ def _result(theta, cov, grid, d2, ts, ys, t_all, lam_all, r_all, ok, y_all, boun
     t_eval = np.linspace(t_all.min(), t_all.max(), 400)
     params = probit_params(theta, cl)
     band = probit_band(theta, cov, t_eval, cl, bounds)
-    gof = probit_gof(ts, ys, detection_probability(ts, *params, cl),
+    gof = probit_gof(ts, ys, exceedance_probability(ts, *params, cl),
                      int(np.clip(len(ts) // 100, 4, 15)))
     gof["x"] = 10.0 ** gof.pop("t")
     t_b, f_b, e_b, n_b = binned_fraction(t_all[ok], y_all[ok], int(np.clip(ok.sum() // 150, 8, 30)))
@@ -373,7 +373,7 @@ def _result(theta, cov, grid, d2, ts, ys, t_all, lam_all, r_all, ok, y_all, boun
         params=theta, cov=cov,
         fit_window=(float(10.0 ** fit_window[0]), float(10.0 ** fit_window[1])),
         profile={"x": 10.0 ** grid, "delta_2nll": d2},
-        curve={"x": 10.0 ** t_eval, "p": detection_probability(t_eval, *params, cl), **(band or {})},
+        curve={"x": 10.0 ** t_eval, "p": exceedance_probability(t_eval, *params, cl), **(band or {})},
         gof=gof, binned={"x": 10.0 ** t_b, "frac": f_b, "err": e_b, "n": n_b},
         samples={"x": 10.0 ** t_all, "lambda": lam_all, "round": r_all},
         rounds=history, converged=bool(converged), at_bracket_edge=at_edge,

@@ -377,7 +377,7 @@ class GRBInjector(model, point, priors, pe, run_gti_s, obs_ids, energy_TeV, stre
 
 ## `uuls.response`
 
-Fast detection response: P(Lambda > Lambda*) for a point source from Poisson tails, without Monte Carlo
+Fast response: P(Lambda > Lambda*) for a point source from Poisson tails, without Monte Carlo
 (method and validation: `studies/0_tools/07_response.ipynb`). Same Lambda*, ROI and field rule as
 `realisations.run_fields`; the full Monte Carlo stays the reference.
 
@@ -403,7 +403,7 @@ def expected_counts(resp, position, spectra) -> Signal
 def p_det(resp, signal, max_rule=None, alpha=None, p_bkg=None) -> (n,)
     # 1 - (1 - P_rest) prod_f (1 - P_patch,f); max_rule "alpha" | "indep" (upper bound) | "peak" (lower bound)
 def sample_positions(injector, n, seed=0) -> SkyCoord     # as PWLInjector2D / PWLSkyInjector2D draw them
-def detection_curve(resp, injector, strengths, method="fast" | "full", n_positions=10000, seed=0, fields=None,
+def exceedance_curve(resp, injector, strengths, method="fast" | "full", n_positions=10000, seed=0, fields=None,
                     n_per_strength=200, **run_kwargs) -> dict      # strength, frac, err, n
 def upper_limit(fields, injector, lambda_obs, lambda_bkg, method="fast" | "full", cl=0.95, resp=None, seed=0,
                 n_jobs=1, **kwargs) -> dict                        # "full": flux_ul.fit_ul (ULResult under "result")
@@ -433,7 +433,7 @@ def count_ul(n_obs, mu, cl=0.95) -> array           # option C: classical per-bi
                                                     # (P(N <= n | mu + s_UL) = 1 - cl)
 ```
 
-Consumers choose `method="fast"` or `"full"` through `detection_curve` / `upper_limit` (and `flux_ul.flux_ul`).
+Consumers choose `method="fast"` or `"full"` through `exceedance_curve` / `upper_limit` (and `flux_ul.flux_ul`).
 Alpha: calibrated per dataset when a full-MC sample exists, else 0.5; the method systematic of a fast limit is
 its spread over the alpha range, not the peak / indep bounds. Batch validation and calibration sample:
 `scripts/response_validate.py <case>` (seed `VALIDATION_SEED`, strengths `validation_strengths(stored full UL)`).

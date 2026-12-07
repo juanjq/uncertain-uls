@@ -51,7 +51,7 @@ def test_no_limit_when_background_exceeds_cl():
 def test_probability_equals_cl_at_limit():
     theta = np.array([-11.0, np.log(0.2), 0.3, 1.0])
     t_ul, s, f0, c = ulfit.probit_params(theta, CL)
-    assert ulfit.detection_probability(t_ul, t_ul, s, f0, c, CL) == pytest.approx(CL, abs=1e-14)
+    assert ulfit.exceedance_probability(t_ul, t_ul, s, f0, c, CL) == pytest.approx(CL, abs=1e-14)
 
 
 @pytest.mark.parametrize("seed", [11, 12])

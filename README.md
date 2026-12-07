@@ -45,6 +45,7 @@ data/ cache/ outputs/   inputs, cached results, figures (mostly not tracked)
 
 ## Documentation
 
+- [docs/workflow.md](docs/workflow.md): the product path, in one page. Start here to run a case or to present one.
 - [docs/methods.md](docs/methods.md): the scientific method of each study and why each choice was made.
 - [docs/setup.md](docs/setup.md): environments, simulst, where data goes.
 - [docs/running.md](docs/running.md): scripts, HTCondor, cache.

@@ -86,11 +86,11 @@ def test_fast_agrees_with_full_on_toy(setup, tmp_path):
     v = response.validate(resp, [field], inj, x, n_per_strength=60, seed=7, n_positions=2000,
                           rules=("alpha",), cache_root=tmp_path, verbose=False)
     assert v["max_abs_dp"]["alpha"] < 0.15
-    full = response.detection_curve(resp, inj, x, method="full", fields=[field], n_per_strength=60,
+    full = response.exceedance_curve(resp, inj, x, method="full", fields=[field], n_per_strength=60,
                                     seed=7, cache_root=tmp_path, verbose=False)
     assert np.allclose(full["frac"], v["full"]["frac"])          # same cached realisations
     with pytest.raises(ValueError):
-        response.detection_curve(resp, inj, x, method="other")
+        response.exceedance_curve(resp, inj, x, method="other")
 
 
 def test_fast_upper_limit_reaches_cl(setup):
@@ -98,7 +98,7 @@ def test_fast_upper_limit_reaches_cl(setup):
     out = response.upper_limit([field], inj, resp.lambda_obs, bkg, method="fast", resp=resp,
                                n_positions=2000, seed=4)
     assert np.isfinite(out["ul"]) and out["reached"]
-    p = response.detection_curve(resp, inj, [out["ul"]], n_positions=2000, seed=4)["frac"][0]
+    p = response.exceedance_curve(resp, inj, [out["ul"]], n_positions=2000, seed=4)["frac"][0]
     assert abs(p - 0.95) < 2e-3
 
 

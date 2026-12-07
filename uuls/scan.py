@@ -1,4 +1,4 @@
-"""Study 2 scans: a model, a grid of parameter points, and per point the detection probability
+"""Study 2 scans: a model, a grid of parameter points, and per point the probability P(Lambda > Lambda*)
 P_det(psi) = P(Lambda > Lambda* | psi) of a source in the observed region (docs/design/study2.md
 Secs. 0, 2, 4).
 
@@ -43,7 +43,7 @@ slope S = dP/dlog10 x at the headline limit decides the full-MC check: S >= mc.s
 (ulfit.adaptive_fit) is a valid independent limit; S < mc.steep_slope -> "spot": the probit
 model (one error function between floor and ceiling) does not follow the broad curve and the
 adaptive fit stops at the bracket, so the check is `spot_check`: mc.n_spot full-MC realisations
-at the fast limit, detection fraction against the CL (closure pull). A flat curve also means a
+at the fast limit, fraction above Lambda* against the CL (closure pull). A flat curve also means a
 P_det error dP moves the limit by dP / S dex; spot_check reports that shift.
 
 Seeds: mc.seed is the base seed of every point (grid) and of every column (solve: batches seed

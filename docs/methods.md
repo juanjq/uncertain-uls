@@ -130,7 +130,7 @@ Study 3 uses this as a mixture likelihood, and study 4 uses it to compare schedu
 ## 4. Study 1: flux upper limit
 
 **Question.** What is the flux of a power-law source ($dN/dE \propto E^{-2}$) that LST-1 would
-have detected with probability CL = 95%, if it was somewhere in the observed GW region?
+have produced Λ > Λ* with probability CL = 95%, if it was somewhere in the observed GW region?
 
 **Monte Carlo (reference method).** One realisation proceeds as follows (`uuls.realisations`):
 
@@ -139,7 +139,7 @@ have detected with probability CL = 95%, if it was somewhere in the observed GW 
 3. Draw Poisson counts from background plus source, and compute $\Lambda$ with the background
    treated as known.
 
-The detection probability $P(\Lambda > \Lambda^* \mid \phi_0)$ is fitted with a probit in
+The probability $P(\Lambda > \Lambda^* \mid \phi_0)$ is fitted with a probit in
 $\log \phi_0$, with a floor $f_0$ (no signal), a ceiling $c$ (bright source; below 1 if part of the
 region is poorly covered) and a width (`uuls.ulfit`):
 
@@ -147,7 +147,7 @@ $$f(x) = f_0 + (c - f_0)\,\Phi\!\left(z_0 + \frac{\log_{10} x - \log_{10} x_\mat
 
 The limit $x_\mathrm{UL}$ is a fit parameter, and its Monte Carlo error is a profile-likelihood
 interval. Realisations are placed adaptively where the curve carries information. A closure test
-draws an independent sample at the fitted limit, and its detection fraction must equal the CL.
+draws an independent sample at the fitted limit, and its fraction above $\Lambda^*$ must equal the CL.
 
 **Fast response (used for production).** The correlated count of a bin is a sum of independent
 Poisson pixels, so it is exactly Poisson with mean $\mu_b + s_b$, where $s_b$ is the correlated
@@ -229,7 +229,7 @@ Moving a parameter between scanned, prior and fixed is a one-line change in the 
 ## 6. Study 2: frequentist limits on model parameters
 
 **Question.** Which values of $\psi = (L_{\mathrm{TeV},11h}, \theta_c)$ or
-$(E_{\gamma,\mathrm{iso}}, \theta_c)$ would have produced a detection with probability ≥ 90%?
+$(E_{\gamma,\mathrm{iso}}, \theta_c)$ would have given Λ > Λ* with probability ≥ 90%?
 
 For each grid point $\psi$, the event $(\Omega, d_L, \theta_v)$ is drawn from one PE sample inside
 the observed region, and the nuisances $\eta$ from their priors. Then
